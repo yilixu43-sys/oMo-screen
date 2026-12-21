@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN" data-canvas-width="1920" data-canvas-height="1200">
 <head>
 <meta charset="UTF-8">
@@ -8,21 +8,17 @@
 /* ============ 基础与变量 ============ */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#121316; --surface:#1B1E24; --surface2:#23272F; --surface3:#2C313B;
-  --line:#2E333D; --line2:#3A414D;
-  --text:#ECEEF2; --body:#9AA2AE; --muted:#686F7B;
-  --primary:#EF5B24; --primary2:#FF7D4D; --primary-dim:rgba(239,91,36,.14);
-  --green:#22C55E; --blue:#3B82F6; --amber:#F59E0B; --red:#EF4444; --cyan:#06B6D4;
-  --radius:18px; --radius-s:12px;
+  --bg:#F5F2ED; --surface:#FFFCF7; --surface2:#F0EBE3; --surface3:#E8E2D8;
+  --line:#E7DFD4; --line2:#CBBFB1;
+  --text:#30302D; --body:#716A61; --muted:#716A61;
+  --primary:#C6511D; --primary2:#AC4418; --primary-dim:rgba(229,104,45,.14);
+  --green:#167344; --amber:#F59E0B; --red:#B42332;
+  --radius:24px; --radius-s:12px;
   --font:"Source Han Sans SC VF","PingFang SC","Microsoft YaHei","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
 }
-@font-face{
-  font-family:"Source Han Sans SC VF";
-  src:url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");
-  font-weight:250 900;font-style:normal;font-display:swap;
-}
+
 html,body{width:100%;height:100%}
-body{background:#07080A;font-family:var(--font);color:var(--text);overflow:hidden;display:block}
+body{background:#F5F2ED;font-family:var(--font);color:var(--text);overflow:hidden;display:block}
 #wrap{position:static}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 img{display:block}
@@ -31,13 +27,13 @@ img{display:block}
 #wrap{position:relative;line-height:1.5}
 .device{width:1920px;height:1200px;background:var(--bg);border-radius:24px;overflow:hidden;position:relative;
   transform-origin:0 0;display:flex;flex-direction:column;
-  box-shadow:inset 0 0 0 1px #2a2d33}
+  box-shadow:inset 0 0 0 1px #E7DFD4}
 .device::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:60;
-  background:radial-gradient(1200px 700px at 70% -10%,rgba(239,91,36,.07),transparent 60%)}
+  background:radial-gradient(1200px 700px at 70% -10%,rgba(229,104,45,.07),transparent 60%)}
 
 /* ============ 顶部状态栏 ============ */
 .topbar{height:76px;flex:none;display:flex;align-items:center;gap:28px;padding:0 30px;
-  background:rgba(18,19,22,.92);border-bottom:1px solid var(--line);z-index:20;position:relative}
+  background:#FFFCF7;border-bottom:1px solid var(--line);z-index:20;position:relative}
 .tb-brand{display:flex;align-items:center;gap:14px;cursor:pointer}
 .tb-brand img{height:34px;filter:brightness(1.1)}
 .tb-vid{font-size:20px;font-weight:600;letter-spacing:1px}
@@ -63,7 +59,7 @@ img{display:block}
 .dock-btn:active{background:var(--surface3)}
 .dock-btn.active{background:var(--primary-dim);color:var(--primary2)}
 .dock-btn.active::before{content:"";position:absolute;left:-14px;top:22%;bottom:22%;width:4px;border-radius:4px;background:var(--primary)}
-.dock-sos{flex:1.15;background:rgba(239,68,68,.12);color:#ff8a8a;border-radius:14px;display:flex;flex-direction:column;
+.dock-sos{flex:1.15;background:rgba(239,68,68,.12);color:#C62828;border-radius:14px;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600}
 .dock-sos svg{width:34px;height:34px}
 .dock-sos:active{background:rgba(239,68,68,.25)}
@@ -86,7 +82,7 @@ img{display:block}
   padding:16px 34px;transition:.15s;min-height:60px}
 .btn svg{width:21px;height:21px}
 .btn-primary{background:var(--primary);color:#fff}
-.btn-primary:active{background:#d64b1a}
+.btn-primary:active{background:#AC4418}
 .btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--line2)}
 .btn-ghost:active{background:var(--surface3)}
 .btn-danger{background:var(--red);color:#fff}
@@ -95,31 +91,29 @@ img{display:block}
 .pill{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:500;
   background:var(--surface2);color:var(--body);border:1px solid var(--line)}
 .pill .dot{width:8px;height:8px;border-radius:50%}
-.pill.green{color:#7ee2a8;background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3)}
-.pill.amber{color:#fcd34d;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.3)}
-.pill.red{color:#fca5a5;background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3)}
-.pill.blue{color:#93c5fd;background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.3)}
+.pill.green{color:#167344;background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3)}
+.pill.amber{color:#936000;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.3)}
+.pill.red{color:#B42332;background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3)}
 
 /* 数据条 */
 .bar{height:10px;border-radius:99px;background:var(--surface3);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--primary2))}
 .bar.green>i{background:linear-gradient(90deg,#16a34a,var(--green))}
-.bar.blue>i{background:linear-gradient(90deg,#2563eb,var(--blue))}
 
 /* 开关 */
 .toggle{width:62px;height:34px;border-radius:99px;background:var(--surface3);position:relative;flex:none;transition:.18s;border:1px solid var(--line2)}
-.toggle::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#8b93a1;transition:.18s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#847A6F;transition:.18s}
 .toggle.on{background:var(--primary);border-color:var(--primary)}
 .toggle.on::after{left:31px;background:#fff}
 /* 复选框 */
 .chk{width:30px;height:30px;border-radius:9px;border:2px solid var(--line2);flex:none;display:flex;align-items:center;justify-content:center;transition:.15s}
-.chk svg{width:18px;height:18px;display:none;color:#fff}
+.chk svg{stroke:currentColor;width:18px;height:18px;display:none;color:#fff}
 .chk.on{background:var(--primary);border-color:var(--primary)}
 .chk.on svg{display:block}
 /* 滑块 */
 .slider{height:8px;border-radius:99px;background:var(--surface3);position:relative;cursor:pointer}
 .slider>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--primary)}
-.slider>b{position:absolute;top:50%;width:24px;height:24px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.slider>b{position:absolute;top:50%;width:24px;height:24px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(76,53,34,.16)}
 
 /* 列表行 */
 .row{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
@@ -137,7 +131,7 @@ img{display:block}
 .stars svg.on{fill:var(--amber)}
 
 /* ============ 弹窗与 Toast ============ */
-.modal-mask{position:absolute;inset:0;background:rgba(5,6,8,.72);backdrop-filter:blur(4px);z-index:80;
+.modal-mask{position:absolute;inset:0;background:rgba(53,42,32,.28);backdrop-filter:blur(4px);z-index:80;
   display:none;align-items:center;justify-content:center}
 .modal-mask.show{display:flex}
 .modal{width:640px;background:var(--surface);border:1px solid var(--line2);border-radius:22px;padding:36px;
@@ -145,14 +139,13 @@ img{display:block}
 @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
 .modal-ic{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
 .modal-ic svg{width:40px;height:40px}
-.modal-ic.red{background:rgba(239,68,68,.15);color:#f87171}
-.modal-ic.amber{background:rgba(245,158,11,.15);color:#fbbf24}
-.modal-ic.blue{background:rgba(59,130,246,.15);color:#60a5fa}
+.modal-ic.red{background:rgba(239,68,68,.15);color:#C62828}
+.modal-ic.amber{background:rgba(245,158,11,.15);color:#936000}
 .modal h3{font-size:27px;text-align:center;margin-bottom:12px}
 .modal p{font-size:17px;color:var(--body);text-align:center;margin-bottom:28px}
 .modal-actions{display:flex;gap:14px}
 .modal-actions .btn{flex:1}
-#toast{position:absolute;left:50%;bottom:60px;transform:translateX(-50%) translateY(20px);background:rgba(30,33,39,.96);
+#toast{position:absolute;left:50%;bottom:60px;transform:translateX(-50%) translateY(20px);background:#FFFCF7;
   border:1px solid var(--line2);border-radius:14px;padding:16px 28px;font-size:18px;z-index:90;opacity:0;pointer-events:none;transition:.25s}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -162,6 +155,104 @@ img{display:block}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes eq{0%,100%{height:30%}50%{height:100%}}
 .live-dot{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 1.4s infinite}
+
+/* Light navigation theme */
+.device::after{display:none}.tb-brand img{filter:none;height:44px;width:auto}.tb-item .dot{box-shadow:none}
+.card{box-shadow:0 6px 24px rgba(76,53,34,.055)}.modal{box-shadow:0 16px 60px rgba(76,53,34,.16)}
+#toast{color:#30302D;box-shadow:0 8px 30px rgba(76,53,34,.14)}
+.welcome-logo{width:180px;height:auto;margin-bottom:26px}
+#v-welcome{background:linear-gradient(120deg,#FFFCF7,#F1E6D8)}
+#v-welcome>div>div:last-child img{width:620px;height:620px;object-fit:contain;filter:drop-shadow(0 16px 16px rgba(76,53,34,.12))!important}
+.trip-vehicle{width:320px;flex:none;display:flex;align-items:center;background:#F0E7DB;border-radius:16px}.trip-vehicle img{width:100%;height:340px;object-fit:contain}
+#v-dashboard>div:nth-child(2){grid-template-columns:1.9fr 1fr!important}
+#v-dashboard>div:nth-child(2)>div:first-child>.card:first-child{flex:3!important;background:#FFFCF7}
+#v-dashboard>div:nth-child(2)>div:first-child>.card:last-child{flex:.55!important}
+#v-map>div:nth-child(2){grid-template-columns:2.7fr 1fr!important}
+#disc{background:var(--surface2);border:1px solid var(--line)}
+#v-sos button[onclick="App.confirmSos()"]{color:white;box-shadow:0 8px 24px rgba(180,35,50,.16)!important}
+
+#v-map{padding:0;background:#eef3ec;overflow:hidden}
+.map-stage{position:absolute;inset:0}
+#parkCanvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+
+/* 左上：当前路段指引 */
+.map-turn{position:absolute;left:32px;top:28px;display:flex;align-items:center;gap:16px;
+  padding:16px 26px 16px 16px;border-radius:20px;background:rgba(255,252,247,.97);
+  border:1px solid rgba(231,223,212,.9);box-shadow:0 10px 30px rgba(76,53,34,.10)}
+.map-turn-ic{width:54px;height:54px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,#F0913F,#DF5C21);color:#fff;box-shadow:0 8px 20px rgba(223,92,33,.28)}
+.map-turn-ic svg{width:28px;height:28px}
+.map-turn-act{font-size:23px;font-weight:700;letter-spacing:.2px;line-height:1.2}
+.map-turn-sub{font-size:14px;color:var(--muted);margin-top:3px}
+
+/* 右上：地图控件 */
+.map-tools{position:absolute;right:32px;top:28px;display:flex;flex-direction:column;gap:12px}
+.map-north,.map-tool{width:58px;height:58px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(255,252,247,.97);border:1px solid rgba(231,223,212,.9);box-shadow:0 8px 24px rgba(76,53,34,.09)}
+.map-north span{font-size:11px;font-weight:700;color:var(--primary);letter-spacing:.6px;line-height:1}
+.map-north svg{width:19px;height:19px;color:var(--primary);margin-top:3px}
+.map-tool{color:var(--body)}
+.map-tool svg{width:24px;height:24px}
+.map-tool:active{transform:scale(.95)}
+
+/* 左侧：行程概览 */
+.map-floating{position:absolute;left:32px;top:120px;bottom:104px;width:29%;max-width:520px;display:flex;flex-direction:column;gap:16px}
+.map-floating>.card{box-shadow:0 14px 40px rgba(76,53,34,.13);background:rgba(255,252,247,.96)}
+.map-summary{padding:26px 28px}
+.map-sum-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.map-sum-title{font-size:26px;font-weight:700;letter-spacing:-.3px;margin-top:6px}
+.map-sum-nums{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.map-num{background:var(--surface2);border-radius:16px;padding:16px 18px}
+.map-num-k{font-size:13px;color:var(--muted)}
+.map-num-v{font-size:34px;font-weight:700;letter-spacing:-.6px;margin-top:4px;line-height:1.15}
+.map-prog{height:9px;border-radius:99px;background:var(--surface3);overflow:hidden;margin-top:22px}
+.map-prog-bar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#F5A661,#DF5C21);
+  transition:width .6s cubic-bezier(.4,0,.2,1)}
+.map-prog-k{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:10px}
+
+/* 途经点 */
+.map-stops{padding:22px 24px 16px;flex:1;display:flex;flex-direction:column;min-height:0}
+.map-stops-h{font-size:15px;color:var(--muted);margin-bottom:12px}
+.map-stops-list{flex:1;display:flex;flex-direction:column;justify-content:space-around;min-height:0}
+.stop-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+.stop-row:first-child{border-top:0;padding-top:2px}
+.stop-dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--line2);box-shadow:0 0 0 4px rgba(203,191,177,.22)}
+.stop-dot.end{background:var(--primary);box-shadow:0 0 0 4px rgba(198,81,29,.16)}
+.stop-main{flex:1;min-width:0}
+.stop-t{font-size:17px;font-weight:600}
+.stop-d{font-size:13px;color:var(--muted);margin-top:1px}
+.stop-row .pill{padding:4px 10px;font-size:12px;flex:none}
+
+/* 底部状态与比例尺 */
+.map-status{position:absolute;left:32px;bottom:28px;display:flex;gap:10px}
+.map-status .pill{background:rgba(255,252,247,.97);box-shadow:0 6px 20px rgba(76,53,34,.08)}
+.map-scale{position:absolute;right:32px;bottom:28px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--body);
+  padding:10px 14px;border-radius:14px;background:rgba(255,252,247,.97);border:1px solid var(--line)}
+.map-scale-bar{width:66px;height:7px;border:2px solid var(--body);border-top:0;border-radius:0 0 3px 3px}
+.stale{color:var(--red)!important}
+/* OMO passenger display */
+.welcome-details{display:flex;gap:12px;margin-bottom:24px}
+.welcome-details>div{min-width:144px;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.welcome-details dt{font-size:15px;color:var(--primary2)}
+.welcome-details dd{font-size:24px;font-weight:700;margin-top:4px}
+#v-briefing strong,#mileVal{color:var(--primary2)}
+#batVal{color:var(--green)}
+#v-map .row-ic{color:var(--primary2)!important}
+#v-map .row:last-child .pill{color:var(--primary2);background:var(--primary-dim);border-color:var(--line)}
+#v-control .card{background:var(--surface2)}
+.pill.selected{color:var(--primary2);background:var(--primary-dim);border-color:var(--primary);font-weight:700}
+.pill.info,.modal-ic.info{color:var(--primary2);background:var(--primary-dim);border-color:var(--line)}
+#playlist .selected .row-t{color:var(--primary2)}
+.pill.selected::before{content:"✓"}
+.slider>b{border:2px solid var(--primary)}
+.modal{background:#FFFAF1;border-radius:28px;box-shadow:0 14px 40px rgba(76,53,34,.14)}
+.modal:has(.modal-ic.amber) .btn-primary{background:#815400}
+.settle-vehicle{display:flex;align-items:center;gap:20px;padding:0 20px;margin-bottom:22px;border-radius:18px;background:var(--surface2)}
+.settle-vehicle img{width:208px;height:168px;object-fit:contain}
+.settle-vehicle b{font-size:23px}
+.refund{order:-1;border-radius:18px;background:var(--surface2);padding:18px 22px;margin-bottom:22px;color:var(--body);font-size:17px}
+#feeBack{color:var(--primary2);font-size:44px;font-weight:800}
+#feeTotal{color:var(--text)!important}
 </style>
 </head>
 <body>
@@ -170,14 +261,15 @@ img{display:block}
     <!-- ===== 顶部状态栏 ===== -->
     <div class="topbar">
       <div class="tb-brand" onclick="App.goWelcome()" title="回到迎宾页">
-        <img src="https://aka.doubaocdn.com/s/VRuaArpTM8" alt="oMo">
+        <img src="assets/logo.png" alt="oMo">
         <span class="tb-vid" id="tbVid">AB101</span>
       </div>
       <div class="tb-sep"></div>
-      <div class="tb-route"><span id="tbPhase">迎宾待车</span> · <b id="tbDest">洋沙湖主入口</b></div>
+      <div class="tb-route"><span id="tbPhase">迎宾待车</span> · <b id="tbDest">湖南大学校园</b></div>
       <div class="tb-spacer"></div>
-      <div class="tb-item"><span class="dot" id="tbNetDot"></span><span id="tbNet">MQTT 已连接</span></div>
-      <div class="tb-item"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9AA2AE" stroke-width="2"><path d="M2 8.5C7 4 17 4 22 8.5M5 12c4-3.5 10-3.5 14 0M8.5 15.5c2-1.8 5-1.8 7 0" stroke-linecap="round"/><circle cx="12" cy="19" r="1.4" fill="#9AA2AE"/></svg>4G</div>
+      <div class="tb-item"><span class="dot" id="tbNetDot"></span><span id="tbNet">MQTT 未连接</span></div>
+      <div class="tb-item"><span class="dot" id="lanDot"></span><span id="lanNet">定位未连接</span></div>
+      <div class="tb-item"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#716A61" stroke-width="2"><path d="M2 8.5C7 4 17 4 22 8.5M5 12c4-3.5 10-3.5 14 0M8.5 15.5c2-1.8 5-1.8 7 0" stroke-linecap="round"/><circle cx="12" cy="19" r="1.4" fill="#716A61"/></svg>4G</div>
       <div><div class="tb-clock" id="clock">--:--</div><div class="tb-date" id="clockDate">----</div></div>
     </div>
 
@@ -206,10 +298,15 @@ img{display:block}
 <section class="view" id="v-welcome">
   <div style="display:flex;align-items:center;gap:60px;flex:1">
     <div style="flex:1.1">
-      <div class="eyebrow">O MO SMART SHUTTLE</div>
+      <img class="welcome-logo" src="assets/logo.png" alt="OMO"><div class="eyebrow">O MO SMART SHUTTLE</div>
       <h1 style="font-size:58px;line-height:1.25;font-weight:800">欢迎乘坐<br>鸥眸共享智能接驳车</h1>
-      <p style="font-size:21px;color:var(--body);margin:26px 0 8px">车辆编号 <b style="color:var(--text)">AB101</b> · 当前状态「待车待命」</p>
+      <p style="font-size:21px;color:var(--body);margin:26px 0 8px">当前状态「<span id="welcomeState">等待数据</span>」</p>
       <p style="font-size:18px;color:var(--muted);margin-bottom:38px">请使用小程序扫码核验订单，或点击下方按钮手动输入</p>
+      <dl class="welcome-details">
+        <div><dt>车辆编号</dt><dd id="welcomeVid">—</dd></div>
+        <div><dt>核载人数</dt><dd>2 人</dd></div>
+        <div><dt>预计剩余续航</dt><dd id="welcomeRange">—</dd></div>
+      </dl>
       <div style="display:flex;gap:18px">
         <button class="btn btn-primary" style="padding:20px 46px;font-size:21px" onclick="App.scanBoard()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h.01M17 21h4v-4"/></svg>
@@ -217,14 +314,13 @@ img{display:block}
         <button class="btn btn-ghost" style="padding:20px 38px;font-size:21px" onclick="App.toast('演示：手动输入订单编号')">手动输入订单</button>
       </div>
       <div style="display:flex;gap:14px;margin-top:34px">
-        <span class="pill"><span class="dot" style="background:var(--green)"></span>电量 85%</span>
-        <span class="pill blue">多云 24°C</span>
+        <span class="pill"><span class="dot" id="welcomeBatDot" style="background:var(--green)"></span><span id="welcomeBat">电量 —</span></span>
+        <span class="pill">多云 24°C</span>
         <span class="pill">运营时间 08:00–18:00</span>
       </div>
     </div>
     <div style="flex:1;display:flex;justify-content:center;position:relative">
-      <div style="position:absolute;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,rgba(239,91,36,.18),transparent 70%)"></div>
-      <img src="https://aka.doubaocdn.com/s/7q93oYcqNa" style="width:520px;position:relative;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5))" alt="接驳车">
+      <img src="assets/car.png" style="width:520px;position:relative;filter:drop-shadow(0 30px 40px rgba(76,53,34,.12))" alt="接驳车">
     </div>
   </div>
 </section>
@@ -232,17 +328,17 @@ img{display:block}
 <!-- ============ 视图：身份核验 / 安全须知 ============ -->
 <section class="view" id="v-briefing">
   <div class="view-head"><div><div class="eyebrow">BOARDING CHECK</div><div class="view-title">身份核验与安全须知</div></div>
-    <span class="pill blue">订单已识别</span></div>
+    <span class="pill info">订单已识别</span></div>
   <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:26px;flex:1;min-height:0">
     <div class="card" style="display:flex;flex-direction:column">
       <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h5"/></svg>订单信息</div>
       <div class="row"><div class="row-main"><div class="row-d">订单编号</div></div><div class="row-r" style="font-weight:600">OMO202611120831</div></div>
-      <div class="row"><div class="row-main"><div class="row-d">行程路线</div></div><div class="row-r" style="font-weight:600">主入口 → 观鸟台</div></div>
+      <div class="row"><div class="row-main"><div class="row-d">行程路线</div></div><div class="row-r" style="font-weight:600">图书馆广场 · 环线</div></div>
       <div class="row"><div class="row-main"><div class="row-d">乘客手机</div></div><div class="row-r">138****1234</div></div>
       <div class="row"><div class="row-main"><div class="row-d">核载人数</div></div><div class="row-r">2 人</div></div>
       <div class="row"><div class="row-main"><div class="row-d">预估费用</div></div><div class="row-r" style="color:var(--primary2);font-weight:700">约 ¥35</div></div>
       <div style="flex:1"></div>
-      <div style="background:var(--surface2);border-radius:14px;padding:16px 18px;font-size:15px;color:var(--muted)">费用规则：时间费 0.5 元/分钟；里程费起步 10 元含 1.5km，超出部分 5 元/km</div>
+      <div style="background:var(--surface2);border-radius:14px;padding:16px 18px;font-size:15px;color:var(--muted)">费用规则：时间费 <strong>0.5 元/分钟</strong>；里程费起步 <strong>10 元</strong>含 <strong>1.5km</strong>，超出部分 <strong>5 元/km</strong></div>
     </div>
     <div class="card" style="display:flex;flex-direction:column">
       <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>发车前安全确认</div>
@@ -264,21 +360,13 @@ img{display:block}
   <div style="display:grid;grid-template-columns:1.65fr 1fr;gap:24px;flex:1;min-height:0">
     <div style="display:flex;flex-direction:column;gap:24px;min-height:0">
       <div class="card" style="flex:1.1;display:flex;align-items:center;gap:30px;overflow:hidden">
-        <div style="position:relative;width:230px;height:230px;flex:none">
-          <div style="position:absolute;inset:0;border-radius:50%;border:2px solid rgba(239,91,36,.35)"></div>
-          <div style="position:absolute;inset:26px;border-radius:50%;border:2px solid rgba(239,91,36,.25)"></div>
-          <div style="position:absolute;inset:52px;border-radius:50%;border:2px solid rgba(239,91,36,.2)"></div>
-          <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 70%,rgba(239,91,36,.55),transparent);animation:spin 3.2s linear infinite"></div>
-          <div style="position:absolute;inset:78px;border-radius:50%;background:var(--primary-dim);display:flex;align-items:center;justify-content:center">
-            <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="#FF7D4D" stroke-width="1.8" stroke-linecap="round"><path d="M12 2a7 7 0 0 1 7 7c0 3-2 4.5-2 7H9c0-2.5-2-4-2-7a7 7 0 0 1 5-7Z"/><path d="M9 18h6M10 21h4"/></svg>
-          </div>
-        </div>
+<div class="trip-vehicle"><img src="assets/car.png" alt="OMO"></div>
         <div style="min-width:0">
           <div style="font-size:15px;letter-spacing:3px;color:var(--muted);margin-bottom:10px">AUTONOMOUS MODE</div>
           <div style="font-size:36px;font-weight:700" id="autoStatus">自动驾驶中</div>
           <p style="font-size:18px;color:var(--body);margin-top:14px" id="autoDesc">车辆正在沿规划路线行驶，环境感知系统实时监测周边行人和障碍物</p>
           <div style="display:flex;gap:12px;margin-top:22px">
-            <span class="pill green">超声波感知正常</span><span class="pill green">触边制动正常</span><span class="pill blue">定位精度良好</span>
+            <span class="pill green">超声波感知正常</span><span class="pill green">触边制动正常</span><span class="pill green" id="locPill">定位精度良好</span>
           </div>
         </div>
       </div>
@@ -292,8 +380,8 @@ img{display:block}
     <div style="display:flex;flex-direction:column;gap:24px;min-height:0">
       <div class="card" style="flex:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center">
         <div style="font-size:15px;color:var(--muted);letter-spacing:2px">实时车速</div>
-        <div style="display:flex;align-items:baseline;gap:10px;margin:8px 0"><span style="font-size:96px;font-weight:800;line-height:1" id="speedVal">0</span><span style="font-size:24px;color:var(--body)">km/h</span></div>
-        <span class="pill amber">景区限速 20 km/h</span>
+        <div style="display:flex;align-items:baseline;gap:10px;margin:8px 0"><span style="font-size:96px;font-weight:800;line-height:1" id="speedVal">—</span><span style="font-size:24px;color:var(--body)">km/h</span></div>
+        <span class="pill amber">校园限速 20 km/h</span>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1">
         <div class="card pad-s" style="display:flex;flex-direction:column;justify-content:center">
@@ -305,12 +393,12 @@ img{display:block}
       </div>
       <div class="card" style="flex:1.1">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-          <div style="font-size:15px;color:var(--muted)">剩余电量</div><div style="font-size:22px;font-weight:700"><span id="batVal">85</span>%</div></div>
-        <div class="bar green"><i id="batBar" style="width:85%"></i></div>
-        <div style="font-size:14px;color:var(--muted);margin-top:10px">预计剩余续航 <b style="color:var(--body)" id="rangeVal">49 km</b></div>
+          <div style="font-size:15px;color:var(--muted)">剩余电量</div><div style="font-size:22px;font-weight:700"><span id="batVal">—</span><span id="batPct">%</span></div></div>
+        <div class="bar green"><i id="batBar" style="width:0%"></i></div>
+        <div style="font-size:14px;color:var(--muted);margin-top:10px">预计剩余续航 <b style="color:var(--body)" id="rangeVal">—</b></div>
       </div>
-      <div class="card" style="background:linear-gradient(135deg,rgba(239,91,36,.16),rgba(239,91,36,.05));border-color:rgba(239,91,36,.4);flex:1.1;display:flex;flex-direction:column;justify-content:center">
-        <div style="font-size:15px;color:var(--body)">实时预估费用</div>
+      <div class="card" style="background:linear-gradient(135deg,rgba(229,104,45,.10),rgba(229,104,45,.03));border-color:var(--line);flex:1.1;display:flex;flex-direction:column;justify-content:center;cursor:pointer" onclick="App.go('settle')">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:15px;color:var(--body)">实时预估费用</div><span style="font-size:13px;color:var(--primary2);font-weight:600">查看明细 ›</span></div>
         <div style="font-size:46px;font-weight:800;color:var(--primary2);margin:4px 0">¥<span id="fareVal">0.0</span></div>
         <div style="font-size:13px;color:var(--muted)">含时间费与里程费，最终以结算为准</div>
       </div>
@@ -320,54 +408,75 @@ img{display:block}
 
 <!-- ============ 视图：地图导航 ============ -->
 <section class="view" id="v-map">
-  <div class="view-head"><div><div class="eyebrow">MAP & NAVIGATION</div><div class="view-title">地图导航</div></div>
-    <button class="btn btn-ghost" style="min-height:48px;font-size:16px" onclick="App.toast('演示：选择临时停靠点')">+ 增加停靠点</button></div>
-  <div style="display:grid;grid-template-columns:1.75fr 1fr;gap:24px;flex:1;min-height:0">
-    <div class="card" style="padding:0;overflow:hidden;position:relative">
-      <svg viewBox="0 0 800 700" style="width:100%;height:100%;background:#16191f" preserveAspectRatio="xMidYMid slice">
-        <defs><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#22262e" stroke-width="1"/></pattern></defs>
-        <rect width="800" height="700" fill="url(#grid)"/>
-        <path d="M-20 180 C200 150 320 260 500 220 S760 160 840 200" fill="none" stroke="#2d333d" stroke-width="26" stroke-linecap="round"/>
-        <path d="M120 -20 C160 200 300 320 260 460 S200 640 240 720" fill="none" stroke="#2d333d" stroke-width="20" stroke-linecap="round"/>
-        <path d="M-20 560 C220 500 420 560 600 500 S780 440 840 480" fill="none" stroke="#2d333d" stroke-width="18" stroke-linecap="round"/>
-        <path d="M70 120 C260 200 340 300 470 260 S650 200 740 260" fill="none" stroke="#2a2f38" stroke-width="12" stroke-linecap="round"/>
-        <rect x="560" y="330" width="120" height="90" rx="10" fill="#1d2128" stroke="#2d333d"/>
-        <circle cx="620" cy="375" r="22" fill="#20262e" stroke="#3b82f6" stroke-width="2"/>
-        <path d="M90 150 C280 220 360 310 480 275 S640 230 720 280" fill="none" stroke="#EF5B24" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 16"/>
-        <path d="M90 150 C280 220 360 310 440 285" fill="none" stroke="#FF7D4D" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="90" cy="150" r="11" fill="#22C55E" stroke="#0e1013" stroke-width="4"/>
-        <circle cx="720" cy="280" r="12" fill="#EF5B24" stroke="#0e1013" stroke-width="4"/>
-        <g transform="translate(440,285)"><circle r="20" fill="rgba(239,91,36,.25)"><animate attributeName="r" values="16;30" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="1.6s" repeatCount="indefinite"/></circle><circle r="12" fill="#EF5B24" stroke="#fff" stroke-width="3"/></g>
-        <text x="108" y="140" fill="#7ee2a8" font-size="18">上车点</text>
-        <text x="640" y="262" fill="#fca5a5" font-size="18">观鸟台</text>
-      </svg>
-      <div style="position:absolute;left:20px;bottom:20px;display:flex;gap:10px">
-        <span class="pill green"><span class="dot" style="background:var(--green)"></span>实时定位</span><span class="pill">路线规划中</span>
+<div class="map-stage"><canvas id="parkCanvas" aria-label="校园接驳环线地图"></canvas></div>
+
+<!-- 左上：当前路段指引 -->
+<div class="map-turn">
+  <div class="map-turn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V6"/><path d="m6 12 6-6 6 6"/></svg></div>
+  <div class="map-turn-body">
+    <div class="map-turn-act" id="turnAct">沿校园环线前行</div>
+    <div class="map-turn-sub" id="turnSub">校园接驳环线</div>
+  </div>
+</div>
+
+<!-- 右上：地图控件 -->
+<div class="map-tools">
+  <div class="map-north" title="正北"><span>N</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 20 22l-8-5-8 5Z"/></svg></div>
+  <button class="map-tool" title="回到全览" onclick="App.recenterMap()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button>
+  <button class="map-tool" title="增加停靠点" onclick="App.toast('演示：选择临时停靠点')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+
+<!-- 左侧：行程概览 -->
+<aside class="map-floating">
+  <div class="card map-summary">
+    <div class="map-sum-head">
+      <div>
+        <div class="eyebrow">ROUTE OVERVIEW</div>
+        <div class="map-sum-title">图书馆广场 · 环线</div>
+      </div>
+      <span class="pill" id="pillMode">等待数据源</span>
+    </div>
+    <div class="map-sum-nums">
+      <div class="map-num">
+        <div class="map-num-k">预计到达</div>
+        <div class="map-num-v" id="etaVal">—</div>
+      </div>
+      <div class="map-num">
+        <div class="map-num-k">剩余距离</div>
+        <div class="map-num-v" id="remainVal">—</div>
       </div>
     </div>
-    <div class="card" style="display:flex;flex-direction:column;min-height:0">
-      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>行程信息</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
-        <div style="background:var(--surface2);border-radius:12px;padding:16px"><div style="font-size:13px;color:var(--muted)">预计到达</div><div style="font-size:26px;font-weight:700;margin-top:4px" id="etaVal">12 分钟</div></div>
-        <div style="background:var(--surface2);border-radius:12px;padding:16px"><div style="font-size:13px;color:var(--muted)">剩余距离</div><div style="font-size:26px;font-weight:700;margin-top:4px">2.4 km</div></div>
-      </div>
-      <div style="font-size:15px;color:var(--muted);margin-bottom:8px">途经景点与设施</div>
-      <div style="overflow:hidden;flex:1">
-        <div class="row"><div class="row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div class="row-main"><div class="row-t">荷花栈道</div><div class="row-d">前方 600m</div></div><span class="pill">景点</span></div>
-        <div class="row"><div class="row-ic" style="color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 15.5h.01"/></svg></div><div class="row-main"><div class="row-t">游客服务中心</div><div class="row-d">前方 1.2km</div></div><span class="pill blue">服务</span></div>
-        <div class="row"><div class="row-ic" style="color:var(--cyan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div><div class="row-main"><div class="row-t">公共卫生间</div><div class="row-d">前方 1.8km</div></div><span class="pill blue">设施</span></div>
-        <div class="row"><div class="row-ic" style="color:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div class="row-main"><div class="row-t">观鸟台终点</div><div class="row-d">剩余 2.4km</div></div><span class="pill red">终点</span></div>
-      </div>
+    <div class="map-prog"><div class="map-prog-bar" id="progBar"></div></div>
+    <div class="map-prog-k"><span id="progDone">已行驶 —</span><span id="progLeft">剩余 —</span></div>
+  </div>
+
+  <div class="card map-stops">
+    <div class="map-stops-h">途经设施与服务</div>
+    <div class="map-stops-list">
+      <div class="stop-row" data-k="0.25"><span class="stop-dot"></span><div class="stop-main"><div class="stop-t">教学楼 B</div><div class="stop-d">前方 —</div></div><span class="pill">教学</span></div>
+      <div class="stop-row" data-k="0.50"><span class="stop-dot"></span><div class="stop-main"><div class="stop-t">宿舍楼</div><div class="stop-d">前方 —</div></div><span class="pill">生活</span></div>
+      <div class="stop-row" data-k="0.75"><span class="stop-dot"></span><div class="stop-main"><div class="stop-t">停车场</div><div class="stop-d">前方 —</div></div><span class="pill">设施</span></div>
+      <div class="stop-row end"><span class="stop-dot end"></span><div class="stop-main"><div class="stop-t">返回图书馆广场</div><div class="stop-d">全程 —</div></div><span class="pill red">终点</span></div>
     </div>
   </div>
+</aside>
+
+<!-- 左下：通道状态 -->
+<div class="map-status">
+  <span class="pill green" id="pillLoc">定位未连接</span>
+  <span class="pill" id="pillRoute">路线未知</span>
+</div>
+
+<!-- 右下：比例尺 -->
+<div class="map-scale"><span class="map-scale-bar"></span><span id="scaleText">50 m</span></div>
 </section>
 <!-- ============ 视图：音乐 ============ -->
 <section class="view" id="v-media">
   <div class="view-head"><div><div class="eyebrow">MUSIC</div><div class="view-title">音乐娱乐</div></div>
-    <span class="pill blue">蓝牙可连接手机</span></div>
+    <span class="pill info">蓝牙可连接手机</span></div>
   <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:24px;flex:1;min-height:0">
     <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px">
-      <div style="width:300px;height:300px;border-radius:50%;background:conic-gradient(from 120deg,#EF5B24,#7c2d12,#2d2f36,#EF5B24);display:flex;align-items:center;justify-content:center;position:relative" id="disc">
+      <div style="width:300px;height:300px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative" id="disc">
         <div style="width:110px;height:110px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center">
           <div style="display:flex;gap:6px;align-items:flex-end;height:44px" id="eqBars">
             <i style="width:8px;background:var(--primary);border-radius:4px;animation:eq 1s ease-in-out infinite"></i>
@@ -377,7 +486,7 @@ img{display:block}
           </div>
         </div>
       </div>
-      <div style="text-align:center"><div style="font-size:28px;font-weight:700" id="songTitle">湖光序曲</div><div style="font-size:17px;color:var(--muted);margin-top:6px">景区轻音乐 · 旅途歌单</div></div>
+      <div style="text-align:center"><div style="font-size:28px;font-weight:700" id="songTitle">湖光序曲</div><div style="font-size:17px;color:var(--muted);margin-top:6px">校园轻音乐 · 旅途歌单</div></div>
       <div style="width:100%;padding:0 10px">
         <div class="slider" id="songSlider" onclick="App.seekSong(event)"><i style="width:38%"></i><b style="left:38%"></b></div>
         <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:10px"><span>1:32</span><span>4:05</span></div>
@@ -392,7 +501,7 @@ img{display:block}
     <div class="card" style="display:flex;flex-direction:column;min-height:0">
       <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>推荐歌单</div>
       <div style="flex:1;overflow:hidden" id="playlist">
-        <div class="row" style="cursor:pointer" onclick="App.pickSong(this,'湖光序曲')"><div class="row-main row-t" style="color:var(--primary2)">湖光序曲</div><div class="row-r">4:05</div></div>
+        <div class="row selected" style="cursor:pointer" onclick="App.pickSong(this,'湖光序曲')"><div class="row-main row-t">湖光序曲</div><div class="row-r">4:05</div></div>
         <div class="row" style="cursor:pointer" onclick="App.pickSong(this,'晨风林间')"><div class="row-main row-t">晨风林间</div><div class="row-r">3:28</div></div>
         <div class="row" style="cursor:pointer" onclick="App.pickSong(this,'湿地漫步')"><div class="row-main row-t">湿地漫步</div><div class="row-r">5:12</div></div>
         <div class="row" style="cursor:pointer" onclick="App.pickSong(this,'落日归程')"><div class="row-main row-t">落日归程</div><div class="row-r">4:40</div></div>
@@ -406,19 +515,19 @@ img{display:block}
   </div>
 </section>
 
-<!-- ============ 视图：景区讲解 ============ -->
+<!-- ============ 视图：校园讲解 ============ -->
 <section class="view" id="v-guide">
-  <div class="view-head"><div><div class="eyebrow">AUTO GUIDE</div><div class="view-title">景区智能讲解</div></div>
+  <div class="view-head"><div><div class="eyebrow">AUTO GUIDE</div><div class="view-title">校园智能讲解</div></div>
     <div style="display:flex;align-items:center;gap:12px"><span style="font-size:16px;color:var(--body)">GPS 自动触发</span><span class="toggle on" onclick="App.toggleSwitch(this)"></span></div></div>
   <div style="display:flex;flex-direction:column;gap:22px;flex:1;min-height:0">
     <div class="card" style="display:flex;gap:28px;align-items:center;flex:1.1">
-      <div style="width:300px;height:220px;border-radius:16px;flex:none;background:linear-gradient(135deg,#3a2418,#7c4a26,#EF5B24);display:flex;align-items:center;justify-content:center">
-        <svg viewBox="0 0 24 24" width="70" height="70" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"><path d="M3 18 8 10l4 5 3-3 6 6z"/><circle cx="17" cy="7" r="2"/></svg>
+      <div style="width:300px;height:220px;border-radius:16px;flex:none;background:var(--surface2);color:var(--primary2);display:flex;align-items:center;justify-content:center">
+        <svg viewBox="0 0 24 24" width="70" height="70" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"><path d="M3 18 8 10l4 5 3-3 6 6z"/><circle cx="17" cy="7" r="2"/></svg>
       </div>
       <div style="flex:1">
         <span class="pill amber">正在讲解</span>
-        <h3 style="font-size:34px;margin:14px 0 10px">荷花栈道</h3>
-        <p style="font-size:17px;color:var(--body)">荷花栈道全长约 800 米，每年 6 至 9 月荷花连片盛开，是湿地公园最具代表性的水上步道。栈道采用环保木塑材料，与湿地生态系统完全隔离。</p>
+        <h3 style="font-size:34px;margin:14px 0 10px">教学楼</h3>
+        <p style="font-size:17px;color:var(--body)">教学楼组团位于校区东侧，是接驳线沿途的第一处主要站点。上下课时段人流较为集中，车辆在此适当延长停靠时间，方便乘客上下车。</p>
         <div style="display:flex;gap:14px;margin-top:20px">
           <button class="btn btn-primary" style="min-height:52px;font-size:17px" onclick="App.toast('演示：播放/暂停讲解')">暂停讲解</button>
           <button class="btn btn-ghost" style="min-height:52px;font-size:17px" onclick="App.toast('演示：重播本段')">重播本段</button>
@@ -427,10 +536,10 @@ img{display:block}
     </div>
     <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column">
       <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>讲解点列表</div>
-      <div class="row"><div class="row-main"><div class="row-t">主入口广场</div><div class="row-d">已讲解</div></div><span class="pill green">已完成</span></div>
-      <div class="row"><div class="row-main"><div class="row-t">荷花栈道</div><div class="row-d">当前位置</div></div><span class="pill amber">讲解中</span></div>
-      <div class="row"><div class="row-main"><div class="row-t">芦苇荡观景区</div><div class="row-d">前方 1.1km</div></div><span class="pill">待触发</span></div>
-      <div class="row"><div class="row-main"><div class="row-t">观鸟台</div><div class="row-d">前方 2.4km</div></div><span class="pill">待触发</span></div>
+      <div class="row"><div class="row-main"><div class="row-t">图书馆广场</div><div class="row-d">已讲解</div></div><span class="pill green">已完成</span></div>
+      <div class="row"><div class="row-main"><div class="row-t">教学楼</div><div class="row-d">当前位置</div></div><span class="pill amber">讲解中</span></div>
+      <div class="row"><div class="row-main"><div class="row-t">实验楼</div><div class="row-d">前方 160 m</div></div><span class="pill">待触发</span></div>
+      <div class="row"><div class="row-main"><div class="row-t">停车场</div><div class="row-d">前方 300 m</div></div><span class="pill">待触发</span></div>
     </div>
   </div>
 </section>
@@ -449,7 +558,7 @@ img{display:block}
       </div>
       <div style="display:flex;gap:10px;justify-content:center">
         <span class="pill" style="cursor:pointer" onclick="App.fanPick(this)">风量 1</span><span class="pill" style="cursor:pointer" onclick="App.fanPick(this)">风量 2</span>
-        <span class="pill blue" style="cursor:pointer" onclick="App.fanPick(this)">风量 3</span><span class="pill" style="cursor:pointer" onclick="App.fanPick(this)">风量 4</span>
+        <span class="pill selected" style="cursor:pointer" onclick="App.fanPick(this)">风量 3</span><span class="pill" style="cursor:pointer" onclick="App.fanPick(this)">风量 4</span>
       </div>
     </div>
     <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
@@ -475,7 +584,7 @@ img{display:block}
   <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:24px;flex:1;min-height:0">
     <div style="display:flex;flex-direction:column;gap:22px">
       <div class="card" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
-        <button onclick="App.confirmSos()" style="width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b6b,#c62828);font-size:44px;font-weight:800;letter-spacing:6px;box-shadow:0 16px 50px rgba(239,68,68,.45)">SOS</button>
+        <button onclick="App.confirmSos()" style="width:200px;height:200px;border-radius:50%;background:var(--red);font-size:44px;font-weight:800;letter-spacing:6px">SOS</button>
         <div style="font-size:18px;color:var(--body)">一键呼叫远程客服与安全中心</div>
       </div>
       <div class="card pad-s" style="display:flex;flex-direction:column;gap:14px">
@@ -500,35 +609,67 @@ img{display:block}
   </div>
 </section>
 
-<!-- ============ 视图：到达结算 ============ -->
+<!-- ============ 视图：行程费用（行程中） / 到达结算（已结束） ============ -->
 <section class="view" id="v-settle">
-  <div class="view-head"><div><div class="eyebrow">ARRIVAL & SETTLEMENT</div><div class="view-title">到达结算</div></div>
-    <span class="pill green">行程已结束</span></div>
+  <div class="view-head"><div><div class="eyebrow" id="settleEyebrow">TRIP &amp; BILLING</div><div class="view-title" id="settleTitle">行程费用</div></div>
+    <span class="pill" id="settlePill">—</span></div>
   <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:24px;flex:1;min-height:0">
     <div class="card" style="display:flex;flex-direction:column">
-      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/></svg>行程评价</div>
-      <div class="stars" id="rateStars">
-        <svg viewBox="0 0 24 24" onclick="App.rate(1)"><path d="m12 2 3 6.6 7.2.7-5.4 4.8 1.6 7L12 17.7 5.6 21l1.6-7L1.8 9.3 9 8.6z"/></svg>
-        <svg viewBox="0 0 24 24" onclick="App.rate(2)"><path d="m12 2 3 6.6 7.2.7-5.4 4.8 1.6 7L12 17.7 5.6 21l1.6-7L1.8 9.3 9 8.6z"/></svg>
-        <svg viewBox="0 0 24 24" onclick="App.rate(3)"><path d="m12 2 3 6.6 7.2.7-5.4 4.8 1.6 7L12 17.7 5.6 21l1.6-7L1.8 9.3 9 8.6z"/></svg>
-        <svg viewBox="0 0 24 24" onclick="App.rate(4)"><path d="m12 2 3 6.6 7.2.7-5.4 4.8 1.6 7L12 17.7 5.6 21l1.6-7L1.8 9.3 9 8.6z"/></svg>
-        <svg viewBox="0 0 24 24" onclick="App.rate(5)"><path d="m12 2 3 6.6 7.2.7-5.4 4.8 1.6 7L12 17.7 5.6 21l1.6-7L1.8 9.3 9 8.6z"/></svg>
+      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/></svg><span id="settleLeftTitle">订单信息</span></div>
+      <div class="settle-vehicle"><img src="assets/car.png" alt="OMO 橙黑色接驳车"><div><b id="settleVid">—</b><div class="row-d">图书馆广场 · 环线</div></div></div>
+
+      <!-- 行程中：只读订单与实时进度 -->
+      <div id="settleLive">
+        <div class="row"><div class="row-main"><div class="row-d">订单编号</div></div><div class="row-r" style="font-weight:600">OMO202611120831</div></div>
+        <div class="row"><div class="row-main"><div class="row-d">行程路线</div></div><div class="row-r" style="font-weight:600">图书馆广场 · 环线</div></div>
+        <div class="row"><div class="row-main"><div class="row-d">乘客手机</div></div><div class="row-r">138****1234</div></div>
+        <div class="row"><div class="row-main"><div class="row-d">实时里程</div></div><div class="row-r" style="font-weight:700" id="liveMile">0.0 km</div></div>
+        <div class="row"><div class="row-main"><div class="row-d">实时时长</div></div><div class="row-r" style="font-weight:700" id="liveTime">00:00</div></div>
+        <div style="background:var(--surface2);border-radius:14px;padding:16px 18px;font-size:15px;color:var(--muted);margin-top:6px;line-height:1.6">
+          行程中可随时查看费用明细，数字随里程与时长实时累加；<b style="color:var(--text)">结束行程后才会结算扣款</b>。</div>
       </div>
-      <div style="font-size:16px;color:var(--muted);margin:14px 0 22px" id="rateText">轻触星星为本段行程打分</div>
-      <div style="background:var(--surface2);border-radius:14px;padding:18px;font-size:16px;color:var(--body)">
-        <b style="color:var(--text)">温馨提示：</b>下车前请确认刹车正常、车内无遗留物品；如有物品遗失，可在小程序「帮助中心」联系客服。</div>
+
+      <!-- 已结束：评价 -->
+      <div id="settleDone" style="display:none">
+        <div class="stars" id="rateStars">
+          <svg viewBox="0 0 24 24" onclick="App.rate(1)"><path d="m12 2 3 6.6 7.2.7-5.4 4.8 1.6 7L12 17.7 5.6 21l1.6-7L1.8 9.3 9 8.6z"/></svg>
+          <svg viewBox="0 0 24 24" onclick="App.rate(2)"><path d="m12 2 3 6.6 7.2.7-5.4 4.8 1.6 7L12 17.7 5.6 21l1.6-7L1.8 9.3 9 8.6z"/></svg>
+          <svg viewBox="0 0 24 24" onclick="App.rate(3)"><path d="m12 2 3 6.6 7.2.7-5.4 4.8 1.6 7L12 17.7 5.6 21l1.6-7L1.8 9.3 9 8.6z"/></svg>
+          <svg viewBox="0 0 24 24" onclick="App.rate(4)"><path d="m12 2 3 6.6 7.2.7-5.4 4.8 1.6 7L12 17.7 5.6 21l1.6-7L1.8 9.3 9 8.6z"/></svg>
+          <svg viewBox="0 0 24 24" onclick="App.rate(5)"><path d="m12 2 3 6.6 7.2.7-5.4 4.8 1.6 7L12 17.7 5.6 21l1.6-7L1.8 9.3 9 8.6z"/></svg>
+        </div>
+        <div style="font-size:16px;color:var(--muted);margin:14px 0 22px" id="rateText">轻触星星为本段行程打分</div>
+        <div style="background:var(--surface2);border-radius:14px;padding:18px;font-size:16px;color:var(--body)">
+          <b style="color:var(--text)">温馨提示：</b>下车前请确认刹车正常、车内无遗留物品；如有物品遗失，可在小程序「帮助中心」联系客服。</div>
+      </div>
+
       <div style="flex:1"></div>
       <div style="display:flex;gap:12px;font-size:15px;color:var(--muted)"><span>里程 <b id="sumMile" style="color:var(--body)">0.0km</b></span><span>时长 <b id="sumTime" style="color:var(--body)">00:00</b></span></div>
+      <button class="btn btn-primary" id="endTripBtn" style="width:100%;margin-top:16px;display:none" onclick="App.confirmEnd()">结束行程并结算</button>
     </div>
     <div class="card" style="display:flex;flex-direction:column;min-height:0">
       <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>费用明细</div>
       <div class="row"><div class="row-main">时间费（0.5 元/分钟 × <span id="feeMin">0</span> 分钟）</div><div class="row-r" id="feeTime">¥0.0</div></div>
       <div class="row"><div class="row-main">里程费（起步 10 元含 1.5km，超出 5 元/km）</div><div class="row-r" id="feeDist">¥10.0</div></div>
       <div class="row"><div class="row-main row-t">应付合计</div><div class="row-r" style="font-size:24px;font-weight:800;color:var(--primary2)" id="feeTotal">¥0.0</div></div>
-      <div class="row"><div class="row-main">预付金额</div><div class="row-r">¥200.0</div></div>
-      <div class="row"><div class="row-main" style="color:var(--green)">应退金额</div><div class="row-r" style="color:var(--green)" id="feeBack">¥0.0</div></div>
+      <div style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:7px"><span>时间费占比</span><span id="feeTimePct">0%</span></div>
+        <div class="bar" style="height:8px"><i id="feeTimeBar" style="width:0%"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:14px 0 7px"><span>里程费占比</span><span id="feeDistPct">100%</span></div>
+        <div class="bar" style="height:8px"><i id="feeDistBar" style="width:100%"></i></div>
+      </div>
+      <div id="settlePrepaid" style="display:none">
+        <div class="row"><div class="row-main">预付金额</div><div class="row-r" id="prepaidVal">¥200.0</div></div>
+        <div class="refund"><span>应退金额</span><div id="feeBack">¥0.0</div></div>
+      </div>
       <div style="flex:1"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="background:var(--surface2);border-radius:14px;padding:16px 18px;font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:14px">
+        <b style="color:var(--text)">计费规则</b><br>
+        时间费 0.5 元/分钟，按整分钟计；里程费起步 10 元含 1.5 km，超出部分 5 元/km，不足 1 km 按 1 km 计。<br>
+        临时停车期间照常计费；预付金额多退少补。
+      </div>
+      <div id="settleBillNote" style="font-size:14px;color:var(--muted);line-height:1.6">费用按时间与里程实时累加，结束行程后统一结算；当前数字为预估值。</div>
+      <div id="settlePayActions" style="display:none;grid-template-columns:1fr 1fr;gap:12px">
         <button class="btn btn-primary" onclick="App.toast('演示：确认支付并退款')">确认支付</button>
         <button class="btn btn-ghost" onclick="App.toast('演示：申请开具发票')">开发票</button>
         <button class="btn btn-line" style="grid-column:1/3" onclick="App.goWelcome()">再来一单，开始新行程</button>
@@ -549,22 +690,76 @@ img{display:block}
     <div id="toast"></div>
   </div>
 </div>
+<script src="assets/js/park-route-data.js"></script>
+<script src="assets/js/park-scene-data.js"></script>
+<script src="assets/js/park-map.js"></script>
+<script src="assets/js/omo-data.js"></script>
 <script>
 /* ============================================================
    鸥眸共享 · 车机屏交互逻辑
-   数据适配层：当前为 mock 数据；实车接入时仅需替换 DataSource 内的
-   订阅实现（公网 MQTT 经 WebSocket；局域网 UDP 由本机桥接服务转 WS）
+   数据来自 assets/js/omo-data.js（UDP 50050 位姿 + MQTT 车辆状态 + HTTP 路径）。
+   数据源由 URL 参数决定：
+     无参数       等待真实数据（车机默认；没有数据时显示“—”，不造假读数）
+     ?demo=1      本地模拟（离线演示用，界面会标注“本地模拟”）
+     ?stream=URL  连开发桥接的事件流（node tools/udp-bridge.mjs）
+     ?live=1      显式声明等车机原生数据（与无参数等价）
+   页面只读，不向车辆发送任何控制指令。
 ============================================================ */
 const App = (() => {
   const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const STREAM_URL = params.get('stream');
+  const DEMO = params.get('demo') === '1';
+
+  const data = OmoData.create({ poseTimeoutMs: 600, mqttTimeoutMs: 6000 });
+  // 车机原生（Android WebView）收到 UDP 后可直接调用它，不必走事件流
+  window.OmoPush = msg => { try { data.feed(msg); } catch (e) {} };
+
   const state = {
     view:'welcome', running:false, parking:false, ended:false,
-    speed:0, targetSpeed:0, battery:85, distance:0, seconds:0,
+    speed:0, battery:null, distance:0, seconds:0,
     temp:24, playing:true, volume:60, rating:0,
-    auto:'自动驾驶中', lowWarned:false
+    auto:'等待数据', lowWarned:false, odomBase:null, mode:'demo'
   };
 
+  // Presentation-only perspective motion; business state remains read-only.
+  const roadMotion=(()=>{
+    const root=$('roadMotion');
+    // 地图页改成 Canvas 矢量地图后，这个透视散射层不再存在，直接退化掉
+    if(!root) return {sync(){}};
+    const marks=[], reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const curves=[[956,268,928,400,965,520,735,1124],[975,268,1080,420,1400,620,1740,1124],[966,278,980,410,1185,650,1290,1124]];
+    const point=(c,t)=>{const u=1-t;return [u*u*u*c[0]+3*u*u*t*c[2]+3*u*t*t*c[4]+t*t*t*c[6],u*u*u*c[1]+3*u*u*t*c[3]+3*u*t*t*c[5]+t*t*t*c[7]];};
+    for(let lane=0;lane<5;lane++)for(let i=0;i<40;i++){
+      const node=document.createElementNS('http://www.w3.org/2000/svg','path');
+      node.setAttribute('fill','none');node.setAttribute('stroke',lane<3?'#f4f8fa':'#b2c6cc');root.appendChild(node);marks.push({node,lane,i});
+    }
+    let distance=0,frame=0,previous=0;
+    function paint(){for(const {node,lane,i} of marks){
+      const z=((i*6-distance+240)%240),t=18/(18+z),e=18/(18+Math.max(0,z-2.4));
+      const c=curves[lane<3?lane:lane-3],a=point(c,t),b=point(c,e);
+      if(lane>=3){const offset=lane===3?-12:12;a[0]+=offset*t;b[0]+=offset*e;}
+      node.setAttribute('d',`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`);
+      node.setAttribute('stroke-width',String((lane<3?6:10)*t));
+      node.setAttribute('opacity',String(Math.max(0,Math.min(1,(240-z)/20,z/2))));
+    }}
+    const active=()=>state.view==='map'&&!document.hidden;
+    function tick(now){frame=0;if(!active()){previous=0;return;}
+      const dt=previous?Math.min((now-previous)/1000,.05):0;previous=now;
+      const speed=state.running&&!state.ended?Math.max(0,state.speed):0;
+      // Existing parking speed decays asymptotically; displayed zero stops motion.
+      if(speed>=.5&&!reduced.matches){distance=(distance+speed/3.6*dt)%240;paint();}
+      frame=requestAnimationFrame(tick);
+    }
+    function sync(){cancelAnimationFrame(frame);frame=0;previous=0;if(active())frame=requestAnimationFrame(tick);}
+    document.addEventListener('visibilitychange',sync);
+    window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);frame=0;previous=0;});
+    window.addEventListener('pageshow',sync);reduced.addEventListener('change',sync);paint();return {sync};
+  })();
+
+
   /* ---------- 费用计算（与小程序同一规则） ---------- */
+  const PREPAID = 200;          // 已确认：预付固定 200 元；将来接口下发就改成读 trip.prepaid
   function calcFare(distance, seconds){
     const mins = Math.floor(seconds/60);
     const timeFee = mins*0.5;
@@ -593,18 +788,26 @@ const App = (() => {
   /* ---------- 路由 ---------- */
   const tripViews = ['dashboard','map','media','guide','control','sos','settle'];
   function go(view){
-    if(view==='settle' && state.running){ confirmEnd(); return; }
+    // 「订单」页任何时候都能看：行程中是实时费用明细，结束后是结算单。
+    // 结束行程是页内一个独立按钮，不再由导航触发。
     show(view);
   }
   function show(view){
     state.view = view;
+    roadMotion.sync();
     document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='v-'+view));
     document.querySelectorAll('.dock-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===view));
+    // Canvas 在 display:none 时量不到尺寸，切进地图页再按真实尺寸重排一次
+    if(parkMap){
+      parkMap.setVisible(view==='map');
+      if(view==='map') setTimeout(()=>parkMap.resize(),30);
+    }
+    if(view==='settle') renderSettle();
   }
   function goWelcome(){
     closeModal();
-    Object.assign(state,{running:false,parking:false,ended:false,speed:0,targetSpeed:0,distance:0,
-      seconds:0,battery:85,auto:'自动驾驶中',rating:0,lowWarned:false});
+    Object.assign(state,{running:false,parking:false,ended:false,speed:0,distance:0,
+      seconds:0,rating:0,lowWarned:false,odomBase:null});
     $('dock').classList.add('hidden');
     $('tbPhase').textContent='迎宾待车';
     render(); show('welcome');
@@ -622,46 +825,92 @@ const App = (() => {
   }
   function startTrip(){
     state.running = true; state.ended=false;
+    state.odomBase=null; state.seconds=0; state.distance=0; state.lowWarned=false;
     $('dock').classList.remove('hidden');
     $('tbPhase').textContent='行程中';
     toast('车辆已启动，请坐稳扶好');
     show('dashboard');
   }
+  /* 结束行程：屏幕和小程序都能触发，所以本地必须防重复提交。
+     接上后端后，这里换成 POST /api/trip/{id}/end（幂等，重复调用返回同一份结算单）；
+     失败不改变页面状态，恢复按钮并提示重试 —— 没拿到结算单就不能假装已结束。 */
+  let ending = false;
+  function setEndBtn(busy){
+    const b=$('endTripBtn'); if(!b) return;
+    b.disabled = busy;
+    b.style.opacity = busy?'.6':'';
+    b.textContent = busy?'结算中…':'结束行程并结算';
+  }
   function confirmEnd(){
-    openModal('blue','结束行程','请确认刹车正常、车内无遗留物品，结束后系统将自动结算费用。',
+    if(ending || state.ended || !state.running) return;   // 已结束/结算中，忽略重复触发
+    openModal('info','结束行程','请确认刹车正常、车内无遗留物品，结束后系统将自动结算费用。',
       [{t:'再想想',cls:'btn-ghost',fn:closeModal},{t:'确认结束',cls:'btn-primary',fn:endTrip}]);
   }
   function endTrip(){
+    if(ending || state.ended) return;
+    ending = true; setEndBtn(true);
     closeModal();
-    state.running=false; state.ended=true; state.targetSpeed=0;
-    const f = calcFare(state.distance,state.seconds);
-    $('feeMin').textContent=f.mins;
-    $('feeTime').textContent='¥'+fmt(f.timeFee);
-    $('feeDist').textContent='¥'+fmt(f.distFee);
-    $('feeTotal').textContent='¥'+fmt(f.total);
-    $('feeBack').textContent='¥'+fmt(Math.max(0,200-f.total));
-    $('sumMile').textContent=fmt(state.distance)+'km';
-    $('sumTime').textContent=fmtTime(state.seconds);
+    state.running=false; state.ended=true;
     $('tbPhase').textContent='到达结算';
     show('settle');
+    renderSettle();
+    ending = false;
+  }
+
+  /* ---------- 订单 / 费用页：三态（行程中 / 已结束 / 无行程） ---------- */
+  function renderSettle(){
+    const done = state.ended, live = state.running && !state.ended;
+    const f = calcFare(state.distance, state.seconds);
+
+    $('feeMin').textContent  = f.mins;
+    $('feeTime').textContent = '¥'+fmt(f.timeFee);
+    $('feeDist').textContent = '¥'+fmt(f.distFee);
+    $('feeTotal').textContent= '¥'+fmt(f.total);
+    $('feeBack').textContent = '¥'+fmt(Math.max(0,PREPAID-f.total));
+    $('prepaidVal').textContent = '¥'+fmt(PREPAID);
+    const tp = f.total>0 ? Math.round(f.timeFee/f.total*100) : 0;
+    $('feeTimePct').textContent = tp+'%';
+    $('feeDistPct').textContent = (100-tp)+'%';
+    $('feeTimeBar').style.width = tp+'%';
+    $('feeDistBar').style.width = (100-tp)+'%';
+    $('sumMile').textContent = fmt(state.distance)+'km';
+    $('sumTime').textContent = fmtTime(state.seconds);
+    $('liveMile').textContent= fmt(state.distance)+' km';
+    $('liveTime').textContent= fmtTime(state.seconds);
+
+    $('settleTitle').textContent     = done?'到达结算':(live?'行程费用':'订单费用');
+    $('settleEyebrow').textContent   = done?'ARRIVAL & SETTLEMENT':'TRIP & BILLING';
+    $('settlePill').textContent      = done?'行程已结束':(live?'行程中 · 实时计费':'暂无进行中的行程');
+    $('settlePill').className        = 'pill '+(done?'green':(live?'info':''));
+    $('settleLeftTitle').textContent = done?'行程评价':'订单信息';
+
+    $('settleLive').style.display    = done?'none':'';
+    $('settleDone').style.display    = done?'':'none';
+    $('settlePrepaid').style.display = done?'':'none';
+    $('settlePayActions').style.display = done?'grid':'none';
+    $('endTripBtn').style.display    = live?'':'none';
+    $('settleBillNote').style.display= done?'none':'';
+    $('settleBillNote').textContent  = live
+      ? '费用按时间与里程实时累加，结束行程后统一结算；当前数字为预估值。'
+      : '当前没有进行中的行程。';
   }
 
   /* ---------- 车辆控制 ---------- */
   function toggleSwitch(el){ el.classList.toggle('on'); }
   function adjustTemp(d){ state.temp=Math.max(16,Math.min(30,state.temp+d)); $('tempVal').textContent=state.temp; }
   function fanPick(el){
-    el.parentElement.querySelectorAll('.pill').forEach(p=>p.classList.remove('blue'));
-    el.classList.add('blue');
+    el.parentElement.querySelectorAll('.pill').forEach(p=>p.classList.remove('selected'));
+    el.classList.add('selected');
   }
   function togglePark(el){
     const on = el.classList.toggle('on');
     state.parking = on;
     if(on){
-      state.targetSpeed=0; $('tbPhase').textContent='临时停车';
+      $('tbPhase').textContent='临时停车';
       openModal('amber','临时停车已启用','停车期间照常计费；若 30 分钟内未重新启用，系统将自动归还车辆。',
         [{t:'我知道了',cls:'btn-primary',fn:closeModal}]);
     }else{
-      state.targetSpeed=12; $('tbPhase').textContent='行程中';
+      $('tbPhase').textContent='行程中';
       toast('已恢复行驶');
     }
   }
@@ -675,8 +924,8 @@ const App = (() => {
     $('eqBars').style.display = state.playing?'flex':'none';
   }
   function pickSong(el,name){
-    el.parentElement.querySelectorAll('.row-t').forEach(t=>t.style.color='');
-    el.querySelector('.row-t').style.color='#FF7D4D';
+    el.parentElement.querySelectorAll('.row').forEach(row=>row.classList.remove('selected'));
+    el.classList.add('selected');
     $('songTitle').textContent=name;
   }
   function pctFromEvent(e,el){
@@ -710,7 +959,7 @@ const App = (() => {
       [{t:'取消',cls:'btn-ghost',fn:closeModal},{t:'提交报修',cls:'btn-primary',fn:()=>{closeModal();toast('报修已提交');}}]);
   }
   function safetyCheck(){
-    openModal('blue','车辆安全自检','正在检查刹车、车锁、传感器与触边开关状态…',
+    openModal('info','车辆安全自检','正在检查刹车、车锁、传感器与触边开关状态…',
       [{t:'关闭',cls:'btn-primary',fn:()=>{closeModal();toast('自检完成：各项正常');}}]);
   }
 
@@ -723,12 +972,17 @@ const App = (() => {
   }
 
   /* ---------- 弹窗与 Toast ---------- */
+  function liveData(){
+    const s=data.snapshot();
+    return (s.mqtt.ok&&!s.mqtt.stale)||(s.pose.ok&&!s.pose.stale);
+  }
   function openModal(kind,title,desc,actions){
-    title="演示："+title; desc="未连接车辆/后台，不会执行真实动作。以下仅为界面模拟："+desc;
+    if(liveData()){ title="界面演示："+title; desc="屏幕当前只读，不会向车辆下发指令。以下为界面演示："+desc; }
+    else { title="演示："+title; desc="未连接车辆/后台，不会执行真实动作。以下仅为界面模拟："+desc; }
     const icons={
       red:'<path d="M12 8v5M12 16.5h.01"/><circle cx="12" cy="12" r="9"/>',
       amber:'<path d="M12 9v4M12 16.5h.01"/><path d="M10.3 4 3 17a2 2 0 0 0 1.7 3h14.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0Z"/>',
-      blue:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>'
+      info:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>'
     };
     let html='<div class="modal-ic '+kind+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'+icons[kind]+'</svg></div>'+
       '<h3>'+title+'</h3><p>'+desc+'</p><div class="modal-actions">';
@@ -741,7 +995,9 @@ const App = (() => {
   function closeModal(){ $('modalMask').classList.remove('show'); }
   let toastTimer;
   function toast(msg){
-    const t=$('toast'); t.textContent='演示：未连接车辆/后台 · '+msg; t.classList.add('show');
+    const t=$('toast');
+    t.textContent=(liveData()?'界面演示 · ':'演示：未连接车辆/后台 · ')+msg;
+    t.classList.add('show');
     clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
   }
 
@@ -754,54 +1010,387 @@ const App = (() => {
   }
   tickClock(); setInterval(tickClock,10000);
 
-  /* ---------- 实时数据模拟（1s 节拍） ---------- */
-  const autoMap={
-    '自动驾驶中':'车辆正在沿规划路线行驶，环境感知系统实时监测周边行人和障碍物',
-    '正在避让行人':'检测到前方行人，车辆正在减速并保持安全距离',
-    '等待障碍物':'前方有障碍物，车辆已安全停车，等待障碍物移除',
-    '临时停车中':'车辆处于临时停车状态，停车期间照常计费'
+  /* ---------- 数据源 ---------- */
+  if (STREAM_URL) { state.mode='stream'; data.connect(STREAM_URL); }
+  else if (DEMO) { state.mode='demo'; data.startMock(); }
+  else { state.mode='live'; }
+
+  const AUTO_DESC={
+    0:'车辆未开启自动驾驶，等待运营端下发任务',
+    1:'正在规划路线，车辆暂不移动',
+    2:'车辆正在沿规划路线行驶，环境感知系统实时监测周边行人和障碍物',
+    3:'车辆中途停车，请耐心等待或联系客服',
+    4:'检测到障碍物或行人，车辆已安全停车避让',
+    5:'自动驾驶已退出，由远程或人工接管',
+    6:'已到达目的地，请确认随身物品后下车'
   };
-  const autoCycle=['自动驾驶中','自动驾驶中','正在避让行人','自动驾驶中','等待障碍物'];
-  let autoIdx=0;
-  setInterval(()=>{
-    if(!state.running){ render(); return; }
-    state.seconds++;
-    state.distance += state.speed/3600;
-    state.battery = Math.max(0,state.battery-0.015);
-    if(state.speed<1 && !state.parking && state.targetSpeed<2) state.targetSpeed=8+Math.random()*8;
-    state.speed += (state.targetSpeed-state.speed)*0.25;
-    if(state.parking){ state.auto='临时停车中'; }
-    else if(Math.abs(state.speed-state.targetSpeed)<1.2){
-      state.auto=autoCycle[autoIdx++%autoCycle.length];
-      if(state.auto!=='自动驾驶中') state.targetSpeed=state.auto==='等待障碍物'?0:5;
-      else state.targetSpeed=8+Math.random()*9;
+
+  /* 行程距离以车辆里程计为准；没有里程计时按车速积分兜底 */
+  function tripKm(s){
+    const m=s.mqtt;
+    if(m.odomM===null) return null;
+    if(state.odomBase===null) state.odomBase=m.odomM;
+    return Math.max(0,(m.odomM-state.odomBase)/1000);
+  }
+
+  /* 沿路径从最近点算到终点的剩余距离（米） */
+  function routeRemain(s){
+    const pts=s.path, p=s.pose;
+    if(!pts || pts.length<2 || !p.ok) return null;
+    let best=0,bestD=Infinity;
+    for(let i=0;i<pts.length;i++){
+      const dx=pts[i][0]-p.x, dy=pts[i][1]-p.y, d=dx*dx+dy*dy;
+      if(d<bestD){bestD=d;best=i;}
     }
-    if(state.battery<=15 && !state.lowWarned){
-      state.lowWarned=true;
-      openModal('amber','电量低于 15%','车辆将在完成当前行程后安排就近换电，请留意运营通知。',
-        [{t:'知道了',cls:'btn-primary',fn:closeModal}]);
+    let sum=Math.sqrt(bestD);
+    for(let k=best;k<pts.length-1;k++){
+      sum+=Math.hypot(pts[k+1][0]-pts[k][0], pts[k+1][1]-pts[k][1]);
+    }
+    return sum;
+  }
+
+  /* 1 秒节拍：时长、里程兜底、低电量提醒 */
+  setInterval(()=>{
+    const s=data.snapshot();
+    if(state.running && !state.ended){
+      state.seconds++;
+      const km=tripKm(s);
+      if(km===null) state.distance+=state.speed/3600;
+      else state.distance=km;
+      const bat=s.mqtt.stale?null:s.mqtt.battery;
+      if(bat!==null && bat<=15 && !state.lowWarned){
+        state.lowWarned=true;
+        openModal('amber','电量低于 15%','车辆将在完成当前行程后安排就近换电，请留意运营通知。',
+          [{t:'知道了',cls:'btn-primary',fn:closeModal}]);
+      }
     }
     render();
   },1000);
 
+  /* ---------- 校园地图（Canvas 矢量，替代原透视示意） ---------- */
+  let parkMap=null, parkSig='', parkMarkSig='';
+
+  function fmtDist(metre){
+    if(metre==null||!isFinite(metre)) return '—';
+    return metre>=1000 ? (metre/1000).toFixed(1)+' km' : Math.round(metre)+' m';
+  }
+
+  // 途经点：按里程比例落在路线上，和左侧「途经设施与服务」一一对应
+  const PARK_POIS=[
+    {k:0.25,name:'教学楼 B',tint:'#7aa86f'},
+    {k:0.50,name:'宿舍楼',tint:'#6b93b8'},
+    {k:0.75,name:'停车场',tint:'#9aa6ac'},
+  ];
+
+  function pointAtRatio(geo,total,ratio){
+    if(!geo.length) return [0,0];
+    if(total<=0) return geo[0];
+    const target=total*ratio;
+    let acc=0;
+    for(let i=1;i<geo.length;i++){
+      const d=Math.hypot(geo[i][0]-geo[i-1][0],geo[i][1]-geo[i-1][1]);
+      if(d>0 && acc+d>=target){
+        const t=(target-acc)/d;
+        return [geo[i-1][0]+(geo[i][0]-geo[i-1][0])*t, geo[i-1][1]+(geo[i][1]-geo[i-1][1])*t];
+      }
+      acc+=d;
+    }
+    return geo[geo.length-1];
+  }
+
+  function initParkMap(){
+    const cv=$('parkCanvas');
+    if(!cv||!window.ParkMap) return;
+    parkMap=ParkMap.create(cv,{padding:100,leftBias:0.26});
+    parkMap.start();
+  }
+
+  function updateParkMap(s,p,poseOk,remain){
+    const bar=$('progBar'); if(!bar||!parkMap) return;
+
+    const pts=(s.pathState==='ready'&&s.path.length>=2)?s.path:null;
+    const geo=pts||window.PARK_ROUTE||[];
+    const sig=pts?(pts.length+'|'+pts[0][0].toFixed(1)+','+pts[0][1].toFixed(1)):'route';
+
+    let total=0;
+    for(let i=1;i<geo.length;i++) total+=Math.hypot(geo[i][0]-geo[i-1][0],geo[i][1]-geo[i-1][1]);
+
+    if(sig!==parkSig){
+      parkSig=sig;
+      parkMap.setPath(pts);
+      // 起终点 + 途经点；途经点按里程比例落在路线上，和左侧列表一一对应
+      const marks=[];
+      if(pts && geo.length>1){
+        let mnX=Infinity,mxX=-Infinity,mnY=Infinity,mxY=-Infinity;
+        for(let i=0;i<geo.length;i++){
+          const g0=geo[i];
+          if(g0[0]<mnX)mnX=g0[0]; if(g0[0]>mxX)mxX=g0[0];
+          if(g0[1]<mnY)mnY=g0[1]; if(g0[1]>mxY)mxY=g0[1];
+        }
+        const cx=(mnX+mxX)/2, cy=(mnY+mxY)/2;
+        // 环线首尾闭合，只放一个起终点标记，避免两个标记叠在一起
+        marks.push({x:geo[0][0],y:geo[0][1],kind:'start',label:'图书馆广场'});
+        PARK_POIS.forEach(function(o){
+          const q=pointAtRatio(geo,total,o.k);
+          // 标签朝"远离环心"的方向推出去；屏幕 y 轴向下，所以取 -dy
+          let dx=q[0]-cx, dy=q[1]-cy;
+          const len=Math.hypot(dx,dy)||1;
+          marks.push({x:q[0],y:q[1],kind:'poi',label:o.name,tint:o.tint,
+                      ox:dx/len, oy:-dy/len});
+        });
+      }
+      parkMap.setMarkers(marks);
+    }
+
+    parkMap.setPose(poseOk?{x:p.x,y:p.y,yaw:p.yaw}:null);
+
+    const done=total>0?Math.max(0,Math.min(total,total-(remain==null?0:remain))):0;
+    // 没有规划路线时不推算进度，避免把整条路网显示成"已行驶完"
+    const pr=(pts && total>0)?done/total:0;
+    parkMap.setProgress(pr);
+    bar.style.width=(pr*100).toFixed(1)+'%';
+    if(pts){
+      $('progDone').textContent='已行驶 '+fmtDist(done);
+      $('progLeft').textContent='剩余 '+fmtDist(Math.max(0,total-done));
+
+      // 途经点距离按当前路线实算，避免写死的数字和真实路径对不上
+      const rows=document.querySelectorAll('.map-stops-list .stop-row[data-k]');
+      for(let i=0;i<rows.length;i++){
+        const el=rows[i];
+        const k=parseFloat(el.getAttribute('data-k'));
+        const dd=el.querySelector('.stop-d');
+        if(!dd||!isFinite(k)) continue;
+        const d=(k-pr)*total;
+        dd.textContent = d>1 ? ('前方 '+fmtDist(d)) : '已通过';
+      }
+      const endD=document.querySelector('.map-stops-list .stop-row.end .stop-d');
+      if(endD) endD.textContent='全程 '+fmtDist(total);
+    } else {
+      $('progDone').textContent='尚未开始';
+      $('progLeft').textContent='等待规划路线';
+    }
+
+    $('turnAct').textContent = remain==null ? '等待路线规划' : (remain<20?'即将到达终点':'沿校园环线前行');
+    $('turnSub').textContent = remain==null ? '校园接驳环线'
+      : ('距终点 '+fmtDist(remain));
+
+    // 比例尺：取一个约 70px 宽的整数刻度
+    const sc=parkMap.scale?parkMap.scale():0;
+    if(sc>0){
+      const target=70/sc;
+      const nice=[10,20,50,100,200,500,1000].find(v=>v>=target)||1000;
+      $('scaleText').textContent=fmtDist(nice);
+      const barEl=document.querySelector('.map-scale-bar');
+      if(barEl) barEl.style.width=Math.round(nice*sc)+'px';
+    }
+  }
+
   /* ---------- 渲染 ---------- */
   function render(){
-    $('speedVal').textContent=Math.round(state.speed);
-    $('mileVal').textContent=fmt(state.distance);
-    $('timeVal').textContent=fmtTime(state.seconds);
-    $('batVal').textContent=Math.round(state.battery);
-    $('batBar').style.width=state.battery+'%';
-    $('rangeVal').textContent=Math.round(state.battery*0.58)+' km';
-    $('autoStatus').textContent=state.auto;
-    $('autoDesc').textContent=autoMap[state.auto]||autoMap['自动驾驶中'];
-    $('fareVal').textContent=fmt(calcFare(state.distance,state.seconds).total);
+    const s=data.snapshot(), m=s.mqtt, p=s.pose;
+    const mqttOk=m.ok&&!m.stale, poseOk=p.ok&&!p.stale;
+    const kmh=(mqttOk&&s.speedKmh!==null)?s.speedKmh:null;
+    const bat=mqttOk?m.battery:null;
+
+    state.speed = kmh===null ? 0 : kmh;   // 地图透视动画用，过期即停
+    state.battery = bat;
+
+    const speedEl=$('speedVal');
+    speedEl.textContent = kmh===null?'—':Math.round(kmh);
+    speedEl.style.fontSize = kmh===null?'64px':'96px';   // 未知时不要用巨型破折号吓人
+    speedEl.classList.toggle('stale', kmh===null&&m.rx);
+
+    $('batVal').textContent = bat===null?'—':Math.round(bat);
+    $('batVal').classList.toggle('stale', bat===null&&m.rx);
+    $('batPct').style.display = bat===null?'none':'';
+    $('batBar').style.width = (bat===null?0:Math.max(0,Math.min(100,bat)))+'%';
+    $('welcomeBat').textContent = '电量 '+(bat===null?'—':Math.round(bat)+'%');
+    $('welcomeBatDot').style.background = bat===null?'var(--line2)':(bat<=15?'var(--red)':'var(--green)');
+
+    const range = bat===null?'—':Math.round(bat*0.58)+' km';
+    $('rangeVal').textContent = range;
+    $('welcomeRange').textContent = range;
+
+    const vid = m.ugvId||'—';
+    $('tbVid').textContent = vid;
+    $('welcomeVid').textContent = vid;
+    $('settleVid').textContent = vid;
+    const carLabelEl=$('carLabel'); if(carLabelEl) carLabelEl.textContent = vid;
+
+    const auto = mqttOk ? s.autoText : (m.rx ? '数据中断' : '等待车辆数据');
+    state.auto = auto;
+    $('autoStatus').textContent = auto;
+    $('autoDesc').textContent = mqttOk
+      ? (AUTO_DESC[m.autoStatus]||AUTO_DESC[2])
+      : (m.rx ? '已超过 6 秒没有收到车辆状态，界面不沿用旧读数，也不把未知电量显示成 0%'
+              : '尚未收到车辆状态（MQTT）。电量与车速在收到第一帧之前显示“—”，不显示 0');
+    $('welcomeState').textContent = auto;
+
+    // 链路状态与数据新鲜度分开表达：连上了但车没上报，不能说成"未连接"
+    const link = s.mqttLink || 'none';
+    let netText, netColor;
+    if (mqttOk) { netText='MQTT 已连接'; netColor='var(--green)'; }
+    else if (m.rx) { netText='MQTT 数据过期'; netColor='var(--amber)'; }
+    else if (link==='connected') { netText='MQTT 已连接 · 无数据'; netColor='var(--amber)'; }
+    else if (link==='connecting') { netText='MQTT 连接中'; netColor='var(--amber)'; }
+    else if (link==='lost'||link==='error') { netText='MQTT 已断开'; netColor='var(--red)'; }
+    else { netText='MQTT 未连接'; netColor='var(--red)'; }
+    $('tbNet').textContent = netText;
+    $('tbNetDot').style.background = netColor;
+
+    const linkV1 = !!(s.v1 && s.v1.online);
+    $('lanNet').textContent = poseOk?('定位 '+s.rateHz+'Hz')
+      :(linkV1?(p.valid===false?'定位未就绪':'定位中断'):(p.rx?'通信中断':'定位未连接'));
+    $('lanDot').style.background = poseOk?'var(--green)':((linkV1||p.rx)?'var(--amber)':'var(--red)');
+
+    const locGood = poseOk && /^(GNSS|MAP_WINDOW|MAP_GNSS_WINDOW|RTK|FIXED|GNSS_FIXED|OK|GOOD)$/i.test(p.quality||p.loc||'');
+    $('locPill').textContent = poseOk?(p.quality||p.loc?'定位 '+(p.quality||p.loc):'定位中')
+      :(p.valid===false?'定位未就绪':(p.rx?'定位中断':'定位未连接'));
+    $('locPill').className = 'pill '+(locGood?'green':(poseOk?'amber':(p.valid===false&&linkV1?'amber':(p.rx?'red':''))));
+
+    $('mileVal').textContent = fmt(state.distance);
+    $('timeVal').textContent = fmtTime(state.seconds);
+    $('fareVal').textContent = fmt(calcFare(state.distance,state.seconds).total);
+
+    const remain = routeRemain(s);
+    $('remainVal').textContent = remain===null?'—':(remain>=1000?(remain/1000).toFixed(1)+' km':Math.round(remain)+' m');
+    const eta = (remain!==null&&kmh&&kmh>1)?Math.max(1,Math.round(remain/(kmh/3.6)/60)):null;
+    $('etaVal').textContent = eta===null?'—':eta+' 分钟';
+
+    const routeText={none:'未规划路线',loading:'路线加载中',ready:'路线 '+s.path.length+' 点',failed:'规划失败'}[s.pathState]||s.pathState;
+    $('pillRoute').textContent = routeText;
+    $('pillRoute').className = 'pill '+(s.pathState==='ready'?'green':(s.pathState==='failed'?'red':'amber'));
+    $('pillLoc').textContent = poseOk?'实时定位':(linkV1?(p.valid===false?'定位未就绪':'定位中断'):(p.rx?'定位中断':'定位未连接'));
+    $('pillLoc').className = 'pill '+(poseOk?'green':((linkV1&&p.valid===false)?'amber':(p.rx?'red':'')));
+    $('pillMode').textContent = state.mode==='demo'?'本地模拟 · 非真实导航画面'
+      :(state.mode==='stream'?'车内局域网数据':'车机原生数据');
+    $('pillMode').className = 'pill '+(state.mode==='demo'?'':'info');
+
+    drawInset(s);
+    updateParkMap(s,p,poseOk,remain);
+    if(state.view==='settle') renderSettle();
   }
+
+  /* 真实位姿与路径的 ENU 小图 */
+  let lastInsetAt=0;
+  function drawInset(s){
+    const svg=$('insetMap'); if(!svg) return;
+    const now=Date.now();
+    if(now-lastInsetAt<150) return;   // 车机上别按 10Hz 重画整条路径
+    lastInsetAt=now;
+
+    const pts=s.path||[], p=s.pose, W=320, H=200, pad=16;
+    if(!pts.length && !p.rx){
+      svg.innerHTML='<text x="160" y="104" text-anchor="middle" fill="#8B8378" font-size="13">等待位姿与路径</text>';
+      $('insetInfo').textContent='等待数据';
+      return;
+    }
+    // 长路径抽稀，只影响显示，不影响剩余距离计算
+    let draw=pts;
+    if(pts.length>400){
+      const step=Math.ceil(pts.length/400);
+      draw=pts.filter((q,i)=>i%step===0||i===pts.length-1);
+    }
+    const all=draw.slice();
+    if(p.rx) all.push([p.x,p.y]);
+    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+    for(const q of all){
+      if(q[0]<minX)minX=q[0]; if(q[0]>maxX)maxX=q[0];
+      if(q[1]<minY)minY=q[1]; if(q[1]>maxY)maxY=q[1];
+    }
+    const spanX=Math.max(maxX-minX,12), spanY=Math.max(maxY-minY,12);
+    const scale=Math.min((W-pad*2)/spanX,(H-pad*2)/spanY);
+    const ox=(W-spanX*scale)/2-minX*scale, oy=(H-spanY*scale)/2+maxY*scale;
+    const tx=x=>ox+x*scale, ty=y=>oy-y*scale;
+
+    let out='';
+    for(let g=1;g<4;g++){
+      const gx=(W/4)*g, gy=(H/4)*g;
+      out+='<line x1="'+gx+'" y1="0" x2="'+gx+'" y2="'+H+'" stroke="#EFE8DD" stroke-width="1"/>';
+      out+='<line x1="0" y1="'+gy+'" x2="'+W+'" y2="'+gy+'" stroke="#EFE8DD" stroke-width="1"/>';
+    }
+    if(draw.length>1){
+      const d=draw.map((q,i)=>(i?'L':'M')+tx(q[0]).toFixed(1)+' '+ty(q[1]).toFixed(1)).join(' ');
+      out+='<path d="'+d+'" fill="none" stroke="#C6511D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".78"/>';
+      const end=draw[draw.length-1];
+      out+='<circle cx="'+tx(end[0]).toFixed(1)+'" cy="'+ty(end[1]).toFixed(1)+'" r="5" fill="none" stroke="#C6511D" stroke-width="2"/>';
+    }
+    if(p.rx){
+      const cx=tx(p.x), cy=ty(p.y), head=-p.yaw;   // ENU 逆时针为正，屏幕 y 向下
+      out+='<line x1="'+cx.toFixed(1)+'" y1="'+cy.toFixed(1)+'" x2="'+(cx+Math.cos(head)*24).toFixed(1)+'" y2="'+(cy+Math.sin(head)*24).toFixed(1)+'" stroke="#B42332" stroke-width="3" stroke-linecap="round"/>';
+      out+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="7" fill="#B42332" stroke="#FFFCF7" stroke-width="2"/>';
+      if(!p.ok) out+='<text x="'+(cx+10).toFixed(1)+'" y="'+(cy-10).toFixed(1)+'" fill="#B42332" font-size="11">位姿过期</text>';
+    }
+    svg.innerHTML=out;
+    $('insetInfo').textContent=(p.rx?'x '+p.x.toFixed(1)+' y '+p.y.toFixed(1):'无位姿')+(pts.length?' · '+pts.length+' 点':'');
+  }
+
+  /* ---------- 调试包专用：顶栏的演示数据开关（正式包不会出现） ---------- */
+  const NATIVE = window.OmoNative || null;
+  let DEBUGGABLE = false;
+  try { DEBUGGABLE = !!(NATIVE && NATIVE.isDebuggable && NATIVE.isDebuggable()); } catch (e) { DEBUGGABLE = false; }
+  if (NATIVE && NATIVE.log) { try { NATIVE.log('bridge present=' + !!NATIVE + ' debuggable=' + DEBUGGABLE); } catch (e) {} }
+
+  function setDemoLabel() {
+    const label = document.getElementById('omoDemoLabel');
+    if (label) label.textContent = state.mode === 'demo' ? '停止演示' : '演示数据';
+  }
+
+  if (DEBUGGABLE) {
+    const topbar = document.querySelector('.topbar');
+    if (topbar) {
+      const item = document.createElement('div');
+      item.className = 'tb-item';
+      item.id = 'omoDemoBtn';
+      item.title = '调试包专用：切换本地演示数据，正式包不会出现';
+      item.style.cssText = 'cursor:pointer;padding:4px 12px;border:1px solid #C6511D;border-radius:999px;color:#C6511D';
+      item.innerHTML = '<span class="dot" style="background:#C6511D"></span><span id="omoDemoLabel">演示数据</span>';
+      item.onclick = () => {
+        if (state.mode === 'demo') { data.stopMock(); state.mode = 'live'; toast('已停止演示，等待车辆数据'); }
+        else { state.mode = 'demo'; data.startMock(); toast('演示数据已开启，仅用于看界面'); }
+        setDemoLabel(); render();
+      };
+      const spacer = topbar.querySelector('.tb-spacer');
+      if (spacer) spacer.after(item); else topbar.appendChild(item);
+      setDemoLabel();
+    }
+  }
+
+  // 演示开着时若有真实数据进来，自动停掉模拟，避免两套数据互相覆盖
+  data.onRaw(msg => {
+    if (state.mode !== 'demo') return;
+    const ch = msg && (msg.ch || msg.channel);
+    if (ch !== 'lan' && ch !== 'mqtt') return;
+    data.stopMock();
+    state.mode = 'live';
+    setDemoLabel();
+    toast('检测到真实数据，已停止演示');
+  });
+
+  data.on(render);
+  initParkMap();
+  // 页面脚本就绪，通知车机原生可以开始推 UDP 报文
+  if (NATIVE && NATIVE.pageReady) { try { NATIVE.pageReady(); } catch (e) {} }
   show('welcome');
   $('dock').classList.add('hidden');
   render();
 
-  return {go,goWelcome,scanBoard,toggleChk,startTrip,toggleSwitch,adjustTemp,fanPick,togglePark,
-    togglePlay,pickSong,seekSong,setVolume,confirmSos,confirmStop,reportFault,safetyCheck,rate,toast};
+  // ?view=dashboard|map|media|guide|control|settle 直接进某个视图
+  // 只用于开发时在浏览器里看某一屏，正式流程（含 APK）不带这个参数，行为不变
+  {
+    const v0 = params.get('view');
+    if (v0 && tripViews.indexOf(v0) >= 0) { $('dock').classList.remove('hidden'); show(v0); }
+  }
+
+  function recenterMap(){
+    if(!parkMap) return;
+    parkMap.resize();
+    parkMap.render();
+    toast('地图已回到全览');
+  }
+
+  return {go,goWelcome,scanBoard,toggleChk,startTrip,confirmEnd,toggleSwitch,adjustTemp,fanPick,togglePark,recenterMap,
+    togglePlay,pickSong,seekSong,setVolume,confirmSos,confirmStop,reportFault,safetyCheck,rate,toast,data};
 })();
 </script>
 </body>

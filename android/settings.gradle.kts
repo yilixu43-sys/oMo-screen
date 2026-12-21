@@ -19,8 +19,11 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // GeckoView 只发布在 Mozilla 自己的 Maven 上
+        maven { url = uri("https://maven.mozilla.org/maven2/") }
     }
 }
 
 rootProject.name = "OmoPassengerScreen"
 include(":app")
+include(":gecko-probe")

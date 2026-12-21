@@ -1,10 +1,59 @@
 # 鸥眸共享乘客屏
-Android WebView 界面演示与设备兼容性测试；无真实车辆控制、订单核验、支付或音视频服务。模拟器结果不代表实际主板验收。
 
-- [实际板交接入口](docs/handover/START_HERE.md)
-- [开发构建](docs/development-setup.md) · [验收表](docs/acceptance.md) · [协议待确认](docs/protocol.md)
-- [维护原型](车机屏原型.html) · [素材](assets/) · [Android](android/) · [变化](CHANGELOG.md)
+湖南大学校园接驳车车机屏：Android 外壳（WebView / GeckoView）+ 单页 HTML 原型。
+车端数据来自 MQTT（车辆状态）与车内局域网 UDP v1（位姿 20Hz、原点、路径分片），未知值一律显示「—」，绝不显示 0。
 
-构建：进入 android 执行 Windows `gradlew.bat assembleDebug` 或 Linux `./gradlew assembleDebug`。安装见交接入口。
-最新本地 APK 位于被 Git 忽略的 deliverables；远程附件只有上传确认后才可视为已交付。不得用旧 Release 替代本次版本。
-根目录 HTML 为维护源，APK HTML 由 preparePassengerAssets 生成；嵌套 my-website 副本保留但不参与构建。
+## 文档入口
+
+| 文档 | 内容 |
+|---|---|
+| [docs/protocol.md](docs/protocol.md) | 双通道总说明：MQTT 字段、UDP v1 收发、超时、屏幕侧行为 |
+| [docs/udp-protocol-v1.md](docs/udp-protocol-v1.md) | 算法同学定稿的 UDP v1 协议原文 |
+| [docs/下一步-接入v1-2026-12-16.md](docs/下一步-接入v1-2026-12-16.md) | v1 接入进度、现场联调步骤、真实 origin 待取 |
+| [docs/接口契约-订单与计费-2026-12-09.md](docs/接口契约-订单与计费-2026-12-09.md) | 订单/计费 5 个 HTTP 接口与已确认决策（预付 200、停车计费、双端结束） |
+| [docs/打包APK.md](docs/打包APK.md) | 重建 APK 的一条命令与常见报错 |
+| [deploy/README.md](deploy/README.md) · [deploy/账号与权限.md](deploy/账号与权限.md) | 服务器部署（nginx / systemd / UFW）与子用户权限 |
+| [docs/development-setup.md](docs/development-setup.md) | 开发环境与构建 |
+| [docs/handover/START_HERE.md](docs/handover/START_HERE.md) | 板端交接 |
+
+## 页面与数据层
+
+- `车机屏原型.html` 是唯一维护源，构建时拷进 APK 的 `assets/index.html`
+- `assets/js/omo-data.js`：数据适配层。v1 接收机（车辆过滤、会话切换、seq 去重、分包重组、清除包、500ms/3s/6s 超时、quality 过滤）与旧 v0 兼容分支
+- `assets/js/park-map.js` + `park-route-data.js` + `park-scene-data.js`：Canvas 矢量地图（环线 142 点 / 527 m，来自实跑轨迹；水面与建筑为视觉示意，非实测）
+- MQTT 由原生 `MqttFeed.kt` 收包后经 `window.OmoPush` 推给页面（GeckoView 探针走应用内 SSE）
+
+数据源优先级：`?stream=` > `?demo=1` > live。`?view=dashboard|map|media|guide|control|settle` 可直跳视图。
+
+## 本机预览与联调
+
+```bash
+node tools/preview-server.mjs            # 静态预览 8095（或双击 preview.bat）
+node tools/udp-bridge.mjs                # UDP 50050 → SSE 8091
+node tools/mock-vehicle.mjs              # v1 模拟车端（--fail 清除包 / --frag-loss 丢片 / --drop 断流）
+node tools/test-omo-v1.mjs               # 接收机离线自检
+```
+
+浏览器打开 `车机屏原型.html?stream=http://127.0.0.1:8091/stream&view=map`。通道自检页：`tools/通道自检.html`。
+
+## Android
+
+两个模块共用仓库根目录的页面与 `assets/`，`android/local.properties`（已忽略）注入 MQTT 参数：
+
+- `:app` 主包 `com.omo.passenger`，系统 WebView，6.4 MB
+- `:gecko-probe` 探针包 `com.omo.passenger.gecko`，自带 GeckoView 145，供系统 WebView 损坏（缺 `libmonochrome_64.so`）的屏幕使用，约 92 MB；应用内 `LocalFeedServer` 提供静态资源 + `/stream` SSE + `/path` 代理
+
+```bash
+cd android
+export JAVA_HOME="C:/Users/Xuyili/.gradle/jdks/jdk-25.0.5.1+2"   # 必须 JDK 25
+./gradlew :app:assembleDebug :gecko-probe:assembleDebug --no-configuration-cache
+```
+
+产物在 `android/*/build/outputs/apk/debug/`；本地 APK 与联调包统一放被忽略的 `deliverables/`，不上传仓库。
+两包都含 MQTT 账号（BuildConfig 注入），只限内部传输。
+
+## 仓库内不提交的内容
+
+- `src/`：算法同学的车端代码包，含明文账号密码
+- `android/local.properties`、`/deliverables/`、`*.apk`、`*.zip`
+- `my-website/`（历史嵌套副本）、`.workbuddy/`

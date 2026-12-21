@@ -1,6 +1,20 @@
-﻿plugins {
+﻿import java.util.Properties
+
+plugins {
     alias(libs.plugins.android.application)
 }
+
+// MQTT 参数放在 local.properties（已被 .gitignore 排除，不进仓库）
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
+fun localProp(key: String, fallback: String = ""): String =
+    (localProps.getProperty(key) ?: fallback).trim()
+
+fun quoted(value: String): String =
+    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
     namespace = "com.omo.passenger"
@@ -8,12 +22,23 @@ android {
         version = release(37)
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "com.omo.passenger"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.1-board1"
+        versionCode = 3
+        versionName = "1.0.2-board1"
+
+        // 空值表示未配置，原生不会去连 MQTT，页面照常显示"未连接"
+        buildConfigField("String", "MQTT_HOST", quoted(localProp("omo.mqtt.host")))
+        buildConfigField("int", "MQTT_PORT", localProp("omo.mqtt.port", "1883").toIntOrNull()?.toString() ?: "1883")
+        buildConfigField("String", "MQTT_USER", quoted(localProp("omo.mqtt.user")))
+        buildConfigField("String", "MQTT_PASS", quoted(localProp("omo.mqtt.pass")))
+        buildConfigField("String", "MQTT_DEVICE_ID", quoted(localProp("omo.mqtt.deviceId", "OMO_0008")))
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -38,6 +63,8 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
+    // 只订阅车辆状态：纯 Java 客户端，不需要 Paho 的 Android Service
+    implementation("org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
@@ -56,7 +83,6 @@ val preparePassengerAssets by tasks.registering {
         html = html.replace("https://aka.doubaocdn.com/s/VRuaArpTM8", "assets/logo.png")
             .replace("https://aka.doubaocdn.com/s/7q93oYcqNa", "assets/car.png")
         html = html.replace(Regex("@font-face\\s*\\{[^}]*}", RegexOption.DOT_MATCHES_ALL), "")
-        html = html.replace("<body>", "<body><div style='position:fixed;right:18px;top:8px;z-index:99999;background:#a33;color:white;padding:4px 12px'>演示模式 · 未连接车辆/后台</div>")
         dest.resolve("index.html").writeText(html, Charsets.UTF_8)
         images.copyRecursively(dest.resolve("assets"), overwrite = true)
     }

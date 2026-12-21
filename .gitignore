@@ -12,3 +12,21 @@
 *.jks
 *.keystore
 /build-viewport.log
+
+# 算法同学的车端代码包，含明文账号密码，绝不进仓库
+/src/
+# 历史嵌套副本，不参与构建
+/my-website/
+# 本地工作记忆
+/.workbuddy/
+# 开发过程截图，只保留最终验收那几张
+/_shots/t-*.png
+/_shots/chk-*.png
+/_shots/scene-*.png
+/_shots/gecko-live*.png
+/_shots/gecko-map2.png
+/_shots/apk-dash.png
+/_shots/apk-demo.png
+/_shots/apk-map.png
+/_shots/apk-mqtt-nodata.png
+/_shots/channel-check.png

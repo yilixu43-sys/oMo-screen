@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据通道自检 · 鸥眸乘客屏</title>
+<style>
+  :root{--bg:#f4f6f8;--card:#fff;--ink:#101820;--body:#42525c;--muted:#7c8c96;--line:#e2e8ec;--ok:#12805c;--warn:#b06a00;--bad:#b3352c;--blue:#0f62a8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  header{padding:18px 24px;border-bottom:1px solid var(--line);background:#fff;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  header h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
+  header .spacer{flex:1}
+  input[type=text]{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:13px ui-monospace,Consolas,monospace;width:320px;background:#fff;color:var(--ink)}
+  button{padding:8px 14px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font:13px inherit;color:var(--ink)}
+  button:hover{border-color:#c3ced5}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  main{padding:20px 24px 40px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr);max-width:1400px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card h2{font-size:13px;margin:0 0 12px;color:var(--muted);font-weight:600;letter-spacing:.4px}
+  .span4{grid-column:span 4}.span6{grid-column:span 6}.span8{grid-column:span 8}.span12{grid-column:span 12}
+  .kv{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv b{font:600 16px ui-monospace,Consolas,monospace;letter-spacing:.3px}
+  .kv span{color:var(--body)}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+  .badge.ok{background:#e6f5ef;color:var(--ok)}
+  .badge.warn{background:#fdf1df;color:var(--warn)}
+  .badge.bad{background:#fbeae8;color:var(--bad)}
+  .big{font:700 34px/1 ui-monospace,Consolas,monospace}
+  .unit{font:13px ui-monospace,Consolas,monospace;color:var(--muted);margin-left:4px}
+  .muted{color:var(--muted);font-size:12px}
+  svg#map{width:100%;height:340px;display:block;background:#fff}
+  #log{height:180px;overflow:auto;font:12px/1.7 ui-monospace,Consolas,monospace;color:var(--body);white-space:pre-wrap}
+  .row{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+  .stale{color:var(--bad)}
+  @media (max-width:1100px){.span4,.span6,.span8{grid-column:span 12}}
+</style>
+</head>
+<body>
+<header>
+  <h1>数据通道自检</h1>
+  <span id="conn" class="badge bad">未连接</span>
+  <span class="spacer"></span>
+  <input id="url" type="text" value="http://127.0.0.1:8091/stream">
+  <button id="btnConnect" class="primary">连接</button>
+  <button id="btnMock">本地模拟</button>
+</header>
+
+<main>
+  <section class="card span4">
+    <h2>车辆状态（MQTT）</h2>
+    <div class="row">
+      <div><span class="big" id="speed">—</span><span class="unit">km/h</span></div>
+      <div><span class="big" id="battery">—</span><span class="unit">%</span></div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="kv"><span>规划状态</span><b id="autoText">—</b></div>
+      <div class="kv"><span>status 原文</span><b id="statusText">—</b></div>
+      <div class="kv"><span>控制模式</span><b id="modeText">—</b></div>
+      <div class="kv"><span>充电</span><b id="charging">—</b></div>
+      <div class="kv"><span>报文年龄</span><b id="mqttAge">—</b></div>
+    </div>
+  </section>
+
+  <section class="card span4">
+    <h2>定位（局域网 20Hz）</h2>
+    <div class="row">
+      <div><span class="big" id="rate">0</span><span class="unit">Hz</span></div>
+      <div><span class="big" id="poseAge">—</span><span class="unit">ms</span></div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="kv"><span>ENU x / y</span><b id="xy">—</b></div>
+      <div class="kv"><span>航向</span><b id="yaw">—</b></div>
+      <div class="kv"><span>定位状态</span><b id="loc">—</b></div>
+      <div class="kv"><span>经纬度</span><b id="ll">—</b></div>
+      <div class="kv"><span>原点</span><b id="origin">—</b></div>
+    </div>
+  </section>
+
+  <section class="card span4">
+    <h2>规划路径（HTTP 拉一次）</h2>
+    <div class="kv"><span>状态</span><b id="pathState">—</b></div>
+    <div class="kv"><span>点数</span><b id="pathCount">0</b></div>
+    <div class="kv"><span>路线号</span><b id="routeId">—</b></div>
+    <div class="kv"><span>拉取次数</span><b id="pathPackets">0</b></div>
+    <div class="kv"><span>最近耗时</span><b id="pathMs">—</b></div>
+    <div class="kv"><span>来源</span><b id="pathUrl" style="font-size:11px;max-width:60%;text-align:right;word-break:break-all">—</b></div>
+    <div class="kv"><span>事件流</span><b id="streamState">—</b></div>
+    <div class="kv"><span>位姿总数</span><b id="poseCount">0</b></div>
+    <div class="row" style="margin-top:10px">
+      <button id="btnPath">重新拉取</button>
+    </div>
+    <div class="muted" id="pathErr" style="margin-top:10px">路径为空或 state=FAIL 时页面清空路线，不得沿用上一趟任务。</div>
+  </section>
+
+  <section class="card span8">
+    <h2>ENU 平面图（路径 + 车辆朝向）</h2>
+    <svg id="map" viewBox="0 0 800 340" preserveAspectRatio="xMidYMid meet"></svg>
+  </section>
+
+  <section class="card span4">
+    <h2>报文日志</h2>
+    <div id="log"></div>
+  </section>
+</main>
+
+<script src="../assets/js/omo-data.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var data = OmoData.create({ poseTimeoutMs: 500, mqttTimeoutMs: 6000 });
+  var logLines = [];
+  var map = $('map');
+  var lastPacketAt = 0;
+  var firstAt = 0;
+
+  function pushLog(text){
+    var t = new Date().toLocaleTimeString('zh-CN', { hour12:false });
+    logLines.unshift(t + '  ' + text);
+    if (logLines.length > 60) logLines.pop();
+    $('log').textContent = logLines.join('\n');
+  }
+
+  // 旁路记录原始报文，方便核对字段
+  data.onRaw(function(msg){
+    var p = msg && (msg.packet || msg);
+    var ch = msg && (msg.ch || msg.channel);
+    if (!p) return;
+    if (ch === 'mqtt') {
+      lastPacketAt = Date.now();
+      var pl = p.payload || {};
+      pushLog('MQTT speed=' + pl.speed + ' 电量=' + pl.electiricQuantity + ' autoStatus=' + pl.autoStatus + ' status=' + JSON.stringify(pl.status));
+    } else if (p.v === 1 && p.type) {
+      // UDP v1 信封
+      lastPacketAt = Date.now();
+      if (!firstAt) firstAt = Date.now();
+      if (p.type === 'pose') {
+        if (data.state.counters.pose % 20 === 1) pushLog('v1 pose xyz=' + (p.xyz || []).slice(0, 2).join(',') + ' yaw=' + p.yaw_rad + ' q=' + p.quality + ' valid=' + p.valid);
+      } else if (p.type === 'origin') {
+        pushLog('v1 origin id=' + p.origin_id + ' lla=' + (p.lla ? p.lla.join(', ') : '(无效)') + ' valid=' + p.valid);
+      } else if (p.type === 'status') {
+        pushLog('v1 status valid=' + p.valid + ' pose_fresh=' + p.pose_fresh + ' quality=' + p.quality);
+      } else if (p.type === 'global' || p.type === 'local') {
+        if (!p.valid) pushLog('v1 ' + p.type + ' 清除 version=' + p.version);
+        else if (p.part === 0) pushLog('v1 ' + p.type + ' version=' + p.version + ' 共 ' + p.parts + ' 片');
+      } else if (p.type === 'gnss') {
+        pushLog('v1 gnss valid=' + p.valid + ' lla=' + (p.lla ? p.lla.join(', ') : '—') + ' fix=' + p.fix);
+      }
+    } else if (p.t === 'pose') {
+      lastPacketAt = Date.now();
+      if (!firstAt) firstAt = Date.now();
+      if (data.state.counters.pose % 20 === 1) pushLog('pose x=' + p.x + ' y=' + p.y + ' yaw=' + p.yaw + ' loc=' + p.loc);
+    } else if (p.t === 'path') {
+      lastPacketAt = Date.now();
+      pushLog('path 单包 ' + (p.pts ? p.pts.length : 0) + ' 点（兜底通道）');
+    } else if (p.t === 'origin') {
+      lastPacketAt = Date.now();
+      pushLog('origin ' + (p.origin_id || '(无 id)') + ' ' + p.lat_deg + ', ' + p.lon_deg + ' alt=' + p.alt_m);
+    } else if (p.t === 'route') {
+      lastPacketAt = Date.now();
+      pushLog('route state=' + p.state + (p.route_id !== undefined ? ' id=' + p.route_id : '') +
+        (p.path_url ? ' url=' + p.path_url : ''));
+    }
+  });
+
+  function connect(){
+    var url = $('url').value.trim();
+    pushLog('连接 ' + url);
+    data.connect(url);
+  }
+
+  $('btnConnect').onclick = connect;
+  $('btnMock').onclick = function(){
+    data.disconnect();
+    data.startMock();
+    pushLog('本地模拟已开启（不需要真实数据）');
+  };
+  $('btnPath').onclick = function(){
+    data.refreshPath();
+    pushLog('手动重新拉取路径');
+  };
+
+  var STREAM_TEXT = {
+    connected:'已连接', open:'已连接', connecting:'连接中', reconnecting:'重连中',
+    disconnected:'未连接', silent:'已连接但无报文', waiting:'已连接，等待报文', unsupported:'浏览器不支持'
+  };
+  var PATH_TEXT = { none:'未收到', loading:'拉取中', receiving:'接收中', ready:'已就绪', failed:'失败' };
+  var lastPathSig = '';
+
+  function setBadge(el, cls, text){
+    el.className = 'badge ' + cls;
+    el.textContent = text;
+  }
+
+  function fmtAge(ms){
+    if (ms === null || ms === undefined) return '—';
+    return ms > 9999 ? Math.round(ms/1000) + 's' : ms + 'ms';
+  }
+
+  function draw(s){
+    var pts = s.path || [];
+    var pose = s.pose;
+    var all = pts.slice();
+    if (pose.ok || pose.x || pose.y) all.push([pose.x, pose.y]);
+    if (all.length < 1) {
+      map.innerHTML = '<text x="400" y="170" text-anchor="middle" fill="#7c8c96" font-size="14">还没有位姿和路径数据</text>';
+      return;
+    }
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    all.forEach(function(p){
+      minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+      minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+    });
+    var pad = 30, W = 800, H = 340;
+    var spanX = Math.max(maxX - minX, 24), spanY = Math.max(maxY - minY, 24);
+    var scale = Math.min((W - pad*2)/spanX, (H - pad*2)/spanY);
+    var ox = (W - spanX*scale)/2 - minX*scale;
+    var oy = (H - spanY*scale)/2 + maxY*scale;
+    var toX = function(x){ return ox + x*scale; };
+    var toY = function(y){ return oy - y*scale; };
+
+    var out = '';
+    // 网格
+    for (var g = 0; g <= 5; g++) {
+      var gy = pad/2 + g*(H - pad)/5;
+      out += '<line x1="0" y1="'+gy.toFixed(1)+'" x2="'+W+'" y2="'+gy.toFixed(1)+'" stroke="#eef2f4" stroke-width="1"/>';
+    }
+    if (pts.length > 1) {
+      var d = pts.map(function(p, i){ return (i ? 'L' : 'M') + toX(p[0]).toFixed(1) + ' ' + toY(p[1]).toFixed(1); }).join(' ');
+      out += '<path d="'+d+'" fill="none" stroke="#0f62a8" stroke-width="3" stroke-linejoin="round" opacity="0.85"/>';
+      var last = pts[pts.length-1];
+      out += '<circle cx="'+toX(last[0]).toFixed(1)+'" cy="'+toY(last[1]).toFixed(1)+'" r="6" fill="none" stroke="#0f62a8" stroke-width="2"/>';
+      var first = pts[0];
+      out += '<circle cx="'+toX(first[0]).toFixed(1)+'" cy="'+toY(first[1]).toFixed(1)+'" r="4" fill="#0f62a8"/>';
+    }
+    if (pose.x !== undefined) {
+      var cx = toX(pose.x), cy = toY(pose.y);
+      var head = -pose.yaw; // ENU 逆时针为正，屏幕 y 向下
+      var ax = cx + Math.cos(head)*26, ay = cy + Math.sin(head)*26;
+      out += '<line x1="'+cx.toFixed(1)+'" y1="'+cy.toFixed(1)+'" x2="'+ax.toFixed(1)+'" y2="'+ay.toFixed(1)+'" stroke="#b3352c" stroke-width="2"/>';
+      out += '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="8" fill="#b3352c"/>';
+      if (pose.stale) {
+        out += '<text x="'+(cx+12).toFixed(1)+'" y="'+(cy-12).toFixed(1)+'" fill="#b3352c" font-size="12">位姿过期</text>';
+      }
+    }
+    var sx = toX(minX), sy = toY(minY);
+    out += '<text x="'+toX(minX).toFixed(1)+'" y="'+(H-8)+'" fill="#7c8c96" font-size="11">x '+minX.toFixed(0)+' m</text>';
+    out += '<text x="8" y="16" fill="#7c8c96" font-size="11">y '+maxY.toFixed(0)+' m</text>';
+    map.innerHTML = out;
+  }
+
+  function render(s){
+    var streamKey = s.stream;
+    if (streamKey === 'open' && !lastPacketAt) streamKey = 'waiting';
+    if (streamKey === 'open' && lastPacketAt && Date.now() - lastPacketAt > 5000) streamKey = 'silent';
+    var streamOk = streamKey === 'open';
+    setBadge($('conn'), streamOk ? 'ok' : (streamKey === 'reconnecting' || streamKey === 'connecting' || streamKey === 'waiting' ? 'warn' : 'bad'),
+      streamOk ? '正常接收' : (STREAM_TEXT[streamKey] || streamKey));
+    $('streamState').textContent = STREAM_TEXT[streamKey] || streamKey;
+
+    var m = s.mqtt;
+    var speedEl = $('speed'), batEl = $('battery');
+    speedEl.textContent = m.stale ? '—' : (s.speedKmh === null ? '—' : s.speedKmh.toFixed(1));
+    batEl.textContent = m.stale ? '—' : (m.battery === null ? '—' : Math.round(m.battery));
+    speedEl.className = 'big' + (m.stale ? ' stale' : '');
+    batEl.className = 'big' + (m.stale ? ' stale' : '');
+    $('autoText').textContent = m.stale ? '数据已过期' : s.autoText;
+    $('statusText').textContent = m.status === '' ? '(空)' : (m.status || '—');
+    $('modeText').textContent = s.modeText;
+    $('charging').textContent = m.charging ? '充电中' : (m.stale ? '—' : '未充电');
+    $('mqttAge').textContent = fmtAge(m.ageMs) + (m.stale ? '（过期）' : '');
+
+    $('rate').textContent = s.rateHz;
+    $('poseAge').textContent = s.pose.ageMs === null ? '—' : s.pose.ageMs;
+    $('xy').textContent = s.pose.x.toFixed(2) + ' / ' + s.pose.y.toFixed(2);
+    $('yaw').textContent = (s.pose.yaw * 180 / Math.PI).toFixed(0) + '°';
+    $('loc').textContent = s.pose.loc || '—';
+    var ll = m.lat !== null && m.lon !== null ? m.lat.toFixed(6) + ', ' + m.lon.toFixed(6) : '—';
+    $('ll').textContent = ll;
+    $('origin').textContent = s.origin
+      ? (s.origin.id ? s.origin.id + ' · ' : '') + s.origin.lat.toFixed(5) + ', ' + s.origin.lon.toFixed(5) + ' · ' + s.origin.alt.toFixed(0) + 'm'
+      : '未收到';
+
+    $('pathState').textContent = PATH_TEXT[s.pathState] || s.pathState;
+    $('pathCount').textContent = s.path.length;
+    $('routeId').textContent = s.route.id === null ? '—' : s.route.id;
+    $('pathPackets').textContent = s.counters.path;
+    $('pathMs').textContent = s.route.loading ? '拉取中…' : (s.route.ms === null ? '—' : s.route.ms + 'ms');
+    $('pathUrl').textContent = s.route.url || '—';
+    $('poseCount').textContent = s.counters.pose;
+    $('pathErr').textContent = s.route.error
+      ? '拉取失败：' + s.route.error + '（已重试 ' + s.route.attempts + ' 次）'
+      : (s.route.reason ? '车端返回 reason=' + s.route.reason : '路径为空或 state=FAIL 时页面清空路线，不得沿用上一趟任务。');
+
+    // 只在路径真的变化时记一行，避免 20Hz 刷屏
+    var sig = s.pathState + '|' + s.path.length + '|' + (s.route.error || '') + '|' + s.counters.path + '|' + s.counters.pathFail;
+    if (sig !== lastPathSig) {
+      lastPathSig = sig;
+      if (s.pathState === 'ready') pushLog('路径就绪：' + s.path.length + ' 点，用时 ' + s.route.ms + 'ms，id=' + s.route.id);
+      else if (s.route.error) pushLog('路径拉取失败：' + s.route.error);
+      else if (s.pathState === 'failed') pushLog('路径失败：' + (s.route.reason || '无可用路径'));
+    }
+
+    draw(s);
+  }
+
+  data.on(render);
+  render(data.snapshot());
+  connect(); // 打开页面就先尝试连一次，连不上不影响后面手动操作
+})();
+</script>
+</body>
+</html>

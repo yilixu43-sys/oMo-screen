@@ -1,0 +1,29 @@
+[Unit]
+Description=OMO order & billing API
+Documentation=file:///srv/omo/api/README.md
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=omo
+Group=omo
+WorkingDirectory=/srv/omo/api
+EnvironmentFile=/etc/omo/api.env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+# 日志走 journald，不要自己写文件
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=omo-api
+
+# 最小权限（先确认 node 装在 /usr/bin/node；用 nvm 装的要改路径）
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/omo /srv/omo/api
+
+[Install]
+WantedBy=multi-user.target
