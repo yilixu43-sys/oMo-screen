@@ -31,8 +31,8 @@ android {
         applicationId = "com.omo.passenger.gecko"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2-gecko"
+        versionCode = 3
+        versionName = "0.3-gecko"
 
         buildConfigField("String", "MQTT_HOST", quoted(localProp("omo.mqtt.host")))
         buildConfigField("int", "MQTT_PORT", localProp("omo.mqtt.port", "1883").toIntOrNull()?.toString() ?: "1883")

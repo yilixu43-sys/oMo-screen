@@ -70,17 +70,20 @@ JDK 位置：`C:\Users\Xuyili\.gradle\jdks\jdk-25.0.5.1+2`
 
 ```bash
 cd D:/dev/my-website/android/app/build/outputs/apk/debug
-unzip -p app-debug.apk assets/index.html | grep -c renderSettle
+unzip -p app-debug.apk assets/index.html | grep -c renderSettle        # 应为 4
+unzip -p app-debug.apk assets/assets/js/nav3d.js | grep -c makeTreeSprite  # 应为 2（3D 场景新代码）
 ```
 
-- 返回 **4**（或大于 0）→ 是新页面
-- 返回 **0** → 打进去的是旧页面，检查是不是漏了 `assets` 拷贝任务
+- 第一条返回 **4**、第二条返回 **2** → 是新页面、新 3D 场景
+- 返回 **0** → 打进去的是旧页面/旧资源，检查是不是漏了 `assets` 拷贝任务
 
-也可以直接比对大小：
+也可以直接比对大小（2026-12-23，1.0.4-board1）：
 
 ```bash
-unzip -p app-debug.apk assets/index.html | wc -c   # 应为 89542
-ls -la D:/dev/my-website/车机屏原型.html            # 两边应一致
+unzip -p app-debug.apk assets/index.html | wc -c        # 应为 83952
+unzip -p app-debug.apk assets/assets/js/nav3d.js | wc -c # 应为 48934
+ls -la D:/dev/my-website/车机屏原型.html                # 两边应一致
+ls -la D:/dev/my-website/assets/js/nav3d.js             # 两边应一致
 ```
 
 ---
@@ -103,15 +106,15 @@ adb shell am start -n com.omo.passenger/.MainActivity
 `android/app/build.gradle.kts`：
 
 ```kotlin
-versionCode = 3
-versionName = "1.0.2-board1"
+versionCode = 5
+versionName = "1.0.4-board1"
 ```
 
 现场经常要区分"装的是哪一版"，建议每次给外部发版就 +1：
 
 ```kotlin
-versionCode = 4
-versionName = "1.0.3-board2"
+versionCode = 6
+versionName = "1.0.5-board1"
 ```
 
 改完必须重新打包（第 1 步）。安装后可在屏上「设置 → 应用信息」核对版本。
