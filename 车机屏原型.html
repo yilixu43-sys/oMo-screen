@@ -172,63 +172,29 @@ img{display:block}
 #v-sos button[onclick="App.confirmSos()"]{color:white;box-shadow:0 8px 24px rgba(180,35,50,.16)!important}
 
 #v-map{padding:0;background:#eef3ec;overflow:hidden}
-.map-stage{position:absolute;inset:0}
-#parkCanvas{position:absolute;inset:0;display:block;width:100%;height:100%}
-
-/* 左上：当前路段指引 */
-.map-turn{position:absolute;left:32px;top:28px;display:flex;align-items:center;gap:16px;
-  padding:16px 26px 16px 16px;border-radius:20px;background:rgba(255,252,247,.97);
-  border:1px solid rgba(231,223,212,.9);box-shadow:0 10px 30px rgba(76,53,34,.10)}
-.map-turn-ic{width:54px;height:54px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(150deg,#F0913F,#DF5C21);color:#fff;box-shadow:0 8px 20px rgba(223,92,33,.28)}
-.map-turn-ic svg{width:28px;height:28px}
-.map-turn-act{font-size:23px;font-weight:700;letter-spacing:.2px;line-height:1.2}
-.map-turn-sub{font-size:14px;color:var(--muted);margin-top:3px}
-
-/* 右上：地图控件 */
-.map-tools{position:absolute;right:32px;top:28px;display:flex;flex-direction:column;gap:12px}
-.map-north,.map-tool{width:58px;height:58px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:rgba(255,252,247,.97);border:1px solid rgba(231,223,212,.9);box-shadow:0 8px 24px rgba(76,53,34,.09)}
-.map-north span{font-size:11px;font-weight:700;color:var(--primary);letter-spacing:.6px;line-height:1}
-.map-north svg{width:19px;height:19px;color:var(--primary);margin-top:3px}
-.map-tool{color:var(--body)}
-.map-tool svg{width:24px;height:24px}
+.nav-stage{position:absolute;inset:0}
+#navCanvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.nav-card{position:absolute;left:32px;top:28px;min-width:340px;padding:18px 26px 16px;border-radius:22px;
+  background:rgba(255,252,247,.96);border:1px solid rgba(231,223,212,.9);box-shadow:0 10px 30px rgba(76,53,34,.12)}
+.nav-card-row{display:flex;align-items:flex-start;gap:16px}
+.nav-card-ic{width:58px;height:58px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,#4a9bff,#2f7cf0);color:#fff;box-shadow:0 8px 20px rgba(47,140,255,.28)}
+.nav-card-ic svg{width:34px;height:34px}
+.nav-dist{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:.5px;color:var(--text)}
+.nav-dist small{font-size:16px;font-weight:600;color:var(--body);margin-left:5px}
+.nav-act{font-size:18px;font-weight:600;margin-top:4px;color:var(--text)}
+.nav-sub{font-size:14px;color:var(--muted);margin-top:2px}
+.nav-meta{display:flex;gap:18px;font-size:14px;color:var(--body);margin-top:14px;padding-top:12px;border-top:1px solid rgba(16,24,40,.08)}
+.nav-speed{position:absolute;left:32px;top:214px;width:76px;height:76px;border-radius:50%;background:rgba(255,252,247,.96);
+  border:1px solid rgba(231,223,212,.9);box-shadow:0 8px 22px rgba(76,53,34,.12);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.nav-speed b{font-size:26px;font-weight:800;line-height:1;color:var(--text)}
+.nav-speed small{font-size:11px;color:var(--muted);margin-top:2px}
+.nav-tools{position:absolute;right:32px;top:28px;display:flex;align-items:center;gap:10px}
+.nav-tools .pill{background:rgba(255,252,247,.97);box-shadow:0 6px 20px rgba(76,53,34,.08)}
+.map-tool{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,252,247,.97);border:1px solid rgba(231,223,212,.9);box-shadow:0 8px 24px rgba(76,53,34,.09);color:var(--body)}
+.map-tool svg{width:22px;height:22px}
 .map-tool:active{transform:scale(.95)}
-
-/* 左侧：行程概览 */
-.map-floating{position:absolute;left:32px;top:120px;bottom:104px;width:29%;max-width:520px;display:flex;flex-direction:column;gap:16px}
-.map-floating>.card{box-shadow:0 14px 40px rgba(76,53,34,.13);background:rgba(255,252,247,.96)}
-.map-summary{padding:26px 28px}
-.map-sum-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
-.map-sum-title{font-size:26px;font-weight:700;letter-spacing:-.3px;margin-top:6px}
-.map-sum-nums{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
-.map-num{background:var(--surface2);border-radius:16px;padding:16px 18px}
-.map-num-k{font-size:13px;color:var(--muted)}
-.map-num-v{font-size:34px;font-weight:700;letter-spacing:-.6px;margin-top:4px;line-height:1.15}
-.map-prog{height:9px;border-radius:99px;background:var(--surface3);overflow:hidden;margin-top:22px}
-.map-prog-bar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#F5A661,#DF5C21);
-  transition:width .6s cubic-bezier(.4,0,.2,1)}
-.map-prog-k{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:10px}
-
-/* 途经点 */
-.map-stops{padding:22px 24px 16px;flex:1;display:flex;flex-direction:column;min-height:0}
-.map-stops-h{font-size:15px;color:var(--muted);margin-bottom:12px}
-.map-stops-list{flex:1;display:flex;flex-direction:column;justify-content:space-around;min-height:0}
-.stop-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
-.stop-row:first-child{border-top:0;padding-top:2px}
-.stop-dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--line2);box-shadow:0 0 0 4px rgba(203,191,177,.22)}
-.stop-dot.end{background:var(--primary);box-shadow:0 0 0 4px rgba(198,81,29,.16)}
-.stop-main{flex:1;min-width:0}
-.stop-t{font-size:17px;font-weight:600}
-.stop-d{font-size:13px;color:var(--muted);margin-top:1px}
-.stop-row .pill{padding:4px 10px;font-size:12px;flex:none}
-
-/* 底部状态与比例尺 */
-.map-status{position:absolute;left:32px;bottom:28px;display:flex;gap:10px}
-.map-status .pill{background:rgba(255,252,247,.97);box-shadow:0 6px 20px rgba(76,53,34,.08)}
-.map-scale{position:absolute;right:32px;bottom:28px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--body);
-  padding:10px 14px;border-radius:14px;background:rgba(255,252,247,.97);border:1px solid var(--line)}
-.map-scale-bar{width:66px;height:7px;border:2px solid var(--body);border-top:0;border-radius:0 0 3px 3px}
 .stale{color:var(--red)!important}
 /* OMO passenger display */
 .welcome-details{display:flex;gap:12px;margin-bottom:24px}
@@ -237,8 +203,6 @@ img{display:block}
 .welcome-details dd{font-size:24px;font-weight:700;margin-top:4px}
 #v-briefing strong,#mileVal{color:var(--primary2)}
 #batVal{color:var(--green)}
-#v-map .row-ic{color:var(--primary2)!important}
-#v-map .row:last-child .pill{color:var(--primary2);background:var(--primary-dim);border-color:var(--line)}
 #v-control .card{background:var(--surface2)}
 .pill.selected{color:var(--primary2);background:var(--primary-dim);border-color:var(--primary);font-weight:700}
 .pill.info,.modal-ic.info{color:var(--primary2);background:var(--primary-dim);border-color:var(--line)}
@@ -406,69 +370,37 @@ img{display:block}
   </div>
 </section>
 
-<!-- ============ 视图：地图导航 ============ -->
+<!-- ============ 视图：3D 导航 ============ -->
 <section class="view" id="v-map">
-<div class="map-stage"><canvas id="parkCanvas" aria-label="校园接驳环线地图"></canvas></div>
+<div class="nav-stage"><canvas id="navCanvas" aria-label="3D 跟随视角导航"></canvas></div>
 
-<!-- 左上：当前路段指引 -->
-<div class="map-turn">
-  <div class="map-turn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V6"/><path d="m6 12 6-6 6 6"/></svg></div>
-  <div class="map-turn-body">
-    <div class="map-turn-act" id="turnAct">沿校园环线前行</div>
-    <div class="map-turn-sub" id="turnSub">校园接驳环线</div>
+<!-- 左上：下一步引导 -->
+<div class="nav-card">
+  <div class="nav-card-row">
+    <div class="nav-card-ic" id="navArrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5"/><path d="m6 11 6-6 6 6"/></svg></div>
+    <div class="nav-card-main">
+      <div class="nav-dist"><span id="navDist">—</span><small id="navDistUnit"></small></div>
+      <div class="nav-act" id="turnAct">等待路线规划</div>
+      <div class="nav-sub" id="turnSub">校园接驳环线</div>
+    </div>
+  </div>
+  <div class="nav-meta">
+    <span id="remainVal">剩余 —</span>
+    <span id="etaVal">约 — 分钟</span>
+    <span id="navPhase">校园环线</span>
   </div>
 </div>
 
-<!-- 右上：地图控件 -->
-<div class="map-tools">
-  <div class="map-north" title="正北"><span>N</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 20 22l-8-5-8 5Z"/></svg></div>
-  <button class="map-tool" title="回到全览" onclick="App.recenterMap()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button>
-  <button class="map-tool" title="增加停靠点" onclick="App.toast('演示：选择临时停靠点')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-</div>
+<!-- 车速 -->
+<div class="nav-speed" aria-label="当前车速"><b id="navSpeed">—</b><small>km/h</small></div>
 
-<!-- 左侧：行程概览 -->
-<aside class="map-floating">
-  <div class="card map-summary">
-    <div class="map-sum-head">
-      <div>
-        <div class="eyebrow">ROUTE OVERVIEW</div>
-        <div class="map-sum-title">图书馆广场 · 环线</div>
-      </div>
-      <span class="pill" id="pillMode">等待数据源</span>
-    </div>
-    <div class="map-sum-nums">
-      <div class="map-num">
-        <div class="map-num-k">预计到达</div>
-        <div class="map-num-v" id="etaVal">—</div>
-      </div>
-      <div class="map-num">
-        <div class="map-num-k">剩余距离</div>
-        <div class="map-num-v" id="remainVal">—</div>
-      </div>
-    </div>
-    <div class="map-prog"><div class="map-prog-bar" id="progBar"></div></div>
-    <div class="map-prog-k"><span id="progDone">已行驶 —</span><span id="progLeft">剩余 —</span></div>
-  </div>
-
-  <div class="card map-stops">
-    <div class="map-stops-h">途经设施与服务</div>
-    <div class="map-stops-list">
-      <div class="stop-row" data-k="0.25"><span class="stop-dot"></span><div class="stop-main"><div class="stop-t">教学楼 B</div><div class="stop-d">前方 —</div></div><span class="pill">教学</span></div>
-      <div class="stop-row" data-k="0.50"><span class="stop-dot"></span><div class="stop-main"><div class="stop-t">宿舍楼</div><div class="stop-d">前方 —</div></div><span class="pill">生活</span></div>
-      <div class="stop-row" data-k="0.75"><span class="stop-dot"></span><div class="stop-main"><div class="stop-t">停车场</div><div class="stop-d">前方 —</div></div><span class="pill">设施</span></div>
-      <div class="stop-row end"><span class="stop-dot end"></span><div class="stop-main"><div class="stop-t">返回图书馆广场</div><div class="stop-d">全程 —</div></div><span class="pill red">终点</span></div>
-    </div>
-  </div>
-</aside>
-
-<!-- 左下：通道状态 -->
-<div class="map-status">
-  <span class="pill green" id="pillLoc">定位未连接</span>
+<!-- 右上：数据源与链路状态 -->
+<div class="nav-tools">
+  <span class="pill" id="pillMode">等待数据源</span>
+  <span class="pill" id="pillLoc">定位未连接</span>
   <span class="pill" id="pillRoute">路线未知</span>
+  <button class="map-tool" title="回到当前车辆视角" onclick="App.recenterMap()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button>
 </div>
-
-<!-- 右下：比例尺 -->
-<div class="map-scale"><span class="map-scale-bar"></span><span id="scaleText">50 m</span></div>
 </section>
 <!-- ============ 视图：音乐 ============ -->
 <section class="view" id="v-media">
@@ -692,7 +624,7 @@ img{display:block}
 </div>
 <script src="assets/js/park-route-data.js"></script>
 <script src="assets/js/park-scene-data.js"></script>
-<script src="assets/js/park-map.js"></script>
+<script src="assets/js/nav3d.js"></script>
 <script src="assets/js/omo-data.js"></script>
 <script>
 /* ============================================================
@@ -798,9 +730,9 @@ const App = (() => {
     document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='v-'+view));
     document.querySelectorAll('.dock-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===view));
     // Canvas 在 display:none 时量不到尺寸，切进地图页再按真实尺寸重排一次
-    if(parkMap){
-      parkMap.setVisible(view==='map');
-      if(view==='map') setTimeout(()=>parkMap.resize(),30);
+    if(navView){
+      navView.setVisible(view==='map');
+      if(view==='map') setTimeout(()=>navView.resize(),30);
     }
     if(view==='settle') renderSettle();
   }
@@ -1067,122 +999,70 @@ const App = (() => {
     render();
   },1000);
 
-  /* ---------- 校园地图（Canvas 矢量，替代原透视示意） ---------- */
-  let parkMap=null, parkSig='', parkMarkSig='';
+  /* ---------- 3D 跟随视角导航（Canvas 2D，数据来自 omo-data.js） ---------- */
+  let navView=null, navArrowSig='';
+  const NAV_ARROW={
+    straight:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5"/><path d="m6 11 6-6 6 6"/></svg>',
+    left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20v-7a4 4 0 0 0-4-4H6"/><path d="m10 5-4 4 4 4"/></svg>',
+    right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-7a4 4 0 0 1 4-4h8"/><path d="m14 5 4 4-4 4"/></svg>'
+  };
 
   function fmtDist(metre){
     if(metre==null||!isFinite(metre)) return '—';
     return metre>=1000 ? (metre/1000).toFixed(1)+' km' : Math.round(metre)+' m';
   }
 
-  // 途经点：按里程比例落在路线上，和左侧「途经设施与服务」一一对应
-  const PARK_POIS=[
-    {k:0.25,name:'教学楼 B',tint:'#7aa86f'},
-    {k:0.50,name:'宿舍楼',tint:'#6b93b8'},
-    {k:0.75,name:'停车场',tint:'#9aa6ac'},
-  ];
-
-  function pointAtRatio(geo,total,ratio){
-    if(!geo.length) return [0,0];
-    if(total<=0) return geo[0];
-    const target=total*ratio;
-    let acc=0;
-    for(let i=1;i<geo.length;i++){
-      const d=Math.hypot(geo[i][0]-geo[i-1][0],geo[i][1]-geo[i-1][1]);
-      if(d>0 && acc+d>=target){
-        const t=(target-acc)/d;
-        return [geo[i-1][0]+(geo[i][0]-geo[i-1][0])*t, geo[i-1][1]+(geo[i][1]-geo[i-1][1])*t];
-      }
-      acc+=d;
-    }
-    return geo[geo.length-1];
+  function initNavMap(){
+    const cv=$('navCanvas');
+    if(!cv || !window.Nav3D) return;
+    navView=Nav3D.create(cv);
+    navView.setData({path:null,pathState:'none',pose:null});
   }
 
-  function initParkMap(){
-    const cv=$('parkCanvas');
-    if(!cv||!window.ParkMap) return;
-    parkMap=ParkMap.create(cv,{padding:100,leftBias:0.26});
-    parkMap.start();
-  }
+  function updateNavMap(s,p,poseOk,remain,kmh){
+    if(!navView) return;
+    // 只有拿到已规划路线才走「路线模式」；否则退回校园环线底图，不编造已规划路线
+    const pts=(s.pathState==='ready' && s.path.length>=2) ? s.path : null;
+    const info=navView.setData({
+      path: pts,
+      pathState: s.pathState,
+      pose: poseOk ? {x:p.x,y:p.y,yaw:p.yaw} : null,
+      speedKmh: kmh
+    });
 
-  function updateParkMap(s,p,poseOk,remain){
-    const bar=$('progBar'); if(!bar||!parkMap) return;
-
-    const pts=(s.pathState==='ready'&&s.path.length>=2)?s.path:null;
-    const geo=pts||window.PARK_ROUTE||[];
-    const sig=pts?(pts.length+'|'+pts[0][0].toFixed(1)+','+pts[0][1].toFixed(1)):'route';
-
-    let total=0;
-    for(let i=1;i<geo.length;i++) total+=Math.hypot(geo[i][0]-geo[i-1][0],geo[i][1]-geo[i-1][1]);
-
-    if(sig!==parkSig){
-      parkSig=sig;
-      parkMap.setPath(pts);
-      // 起终点 + 途经点；途经点按里程比例落在路线上，和左侧列表一一对应
-      const marks=[];
-      if(pts && geo.length>1){
-        let mnX=Infinity,mxX=-Infinity,mnY=Infinity,mxY=-Infinity;
-        for(let i=0;i<geo.length;i++){
-          const g0=geo[i];
-          if(g0[0]<mnX)mnX=g0[0]; if(g0[0]>mxX)mxX=g0[0];
-          if(g0[1]<mnY)mnY=g0[1]; if(g0[1]>mxY)mxY=g0[1];
-        }
-        const cx=(mnX+mxX)/2, cy=(mnY+mxY)/2;
-        // 环线首尾闭合，只放一个起终点标记，避免两个标记叠在一起
-        marks.push({x:geo[0][0],y:geo[0][1],kind:'start',label:'图书馆广场'});
-        PARK_POIS.forEach(function(o){
-          const q=pointAtRatio(geo,total,o.k);
-          // 标签朝"远离环心"的方向推出去；屏幕 y 轴向下，所以取 -dy
-          let dx=q[0]-cx, dy=q[1]-cy;
-          const len=Math.hypot(dx,dy)||1;
-          marks.push({x:q[0],y:q[1],kind:'poi',label:o.name,tint:o.tint,
-                      ox:dx/len, oy:-dy/len});
-        });
-      }
-      parkMap.setMarkers(marks);
-    }
-
-    parkMap.setPose(poseOk?{x:p.x,y:p.y,yaw:p.yaw}:null);
-
-    const done=total>0?Math.max(0,Math.min(total,total-(remain==null?0:remain))):0;
-    // 没有规划路线时不推算进度，避免把整条路网显示成"已行驶完"
-    const pr=(pts && total>0)?done/total:0;
-    parkMap.setProgress(pr);
-    bar.style.width=(pr*100).toFixed(1)+'%';
-    if(pts){
-      $('progDone').textContent='已行驶 '+fmtDist(done);
-      $('progLeft').textContent='剩余 '+fmtDist(Math.max(0,total-done));
-
-      // 途经点距离按当前路线实算，避免写死的数字和真实路径对不上
-      const rows=document.querySelectorAll('.map-stops-list .stop-row[data-k]');
-      for(let i=0;i<rows.length;i++){
-        const el=rows[i];
-        const k=parseFloat(el.getAttribute('data-k'));
-        const dd=el.querySelector('.stop-d');
-        if(!dd||!isFinite(k)) continue;
-        const d=(k-pr)*total;
-        dd.textContent = d>1 ? ('前方 '+fmtDist(d)) : '已通过';
-      }
-      const endD=document.querySelector('.map-stops-list .stop-row.end .stop-d');
-      if(endD) endD.textContent='全程 '+fmtDist(total);
+    // 大数字：路线模式下是距终点，环线模式下是距下一途经点；无位姿显示 —
+    const dist=(info.hasPose && info.nextDist!=null) ? info.nextDist : null;
+    if(dist==null){
+      $('navDist').textContent='—';
+      $('navDistUnit').textContent='';
+    } else if(dist>=1000){
+      $('navDist').textContent=(dist/1000).toFixed(1);
+      $('navDistUnit').textContent='公里';
     } else {
-      $('progDone').textContent='尚未开始';
-      $('progLeft').textContent='等待规划路线';
+      $('navDist').textContent=String(Math.max(0,Math.round(dist)));
+      $('navDistUnit').textContent='米';
     }
 
-    $('turnAct').textContent = remain==null ? '等待路线规划' : (remain<20?'即将到达终点':'沿校园环线前行');
-    $('turnSub').textContent = remain==null ? '校园接驳环线'
-      : ('距终点 '+fmtDist(remain));
-
-    // 比例尺：取一个约 70px 宽的整数刻度
-    const sc=parkMap.scale?parkMap.scale():0;
-    if(sc>0){
-      const target=70/sc;
-      const nice=[10,20,50,100,200,500,1000].find(v=>v>=target)||1000;
-      $('scaleText').textContent=fmtDist(nice);
-      const barEl=document.querySelector('.map-scale-bar');
-      if(barEl) barEl.style.width=Math.round(nice*sc)+'px';
+    const dir=info.hasPose ? info.dir : 'straight';
+    if(navArrowSig!==dir){
+      navArrowSig=dir;
+      $('navArrow').innerHTML=NAV_ARROW[dir]||NAV_ARROW.straight;
     }
+    $('navArrow').style.opacity=info.hasPose?'1':'.45';
+    $('turnAct').textContent=info.hasPose ? info.action : (info.hasRoute?'等待定位':'等待路线规划');
+    $('turnSub').textContent=info.hasPose ? info.roadName : '校园接驳环线';
+
+    const pct=Math.round(info.ratio*100);
+    $('navPhase').textContent=info.hasRoute
+      ? ('路线 '+pct+'%')
+      : (info.hasPose ? ('校园环线 '+pct+'%') : '校园环线');
+    $('navSpeed').textContent=kmh==null?'—':String(Math.round(kmh));
+
+    // 剩余距离与 ETA 和导航渲染同源，避免两处数字对不上
+    const remainM=(info.hasPose && info.remain!=null) ? info.remain : null;
+    $('remainVal').textContent = remainM==null ? '剩余 —' : '剩余 '+fmtDist(remainM);
+    const etaM=(remainM!=null && kmh && kmh>1) ? Math.max(1,Math.round(remainM/(kmh/3.6)/60)) : null;
+    $('etaVal').textContent = etaM==null ? '约 — 分钟' : '约 '+etaM+' 分钟';
   }
 
   /* ---------- 渲染 ---------- */
@@ -1253,9 +1133,6 @@ const App = (() => {
     $('fareVal').textContent = fmt(calcFare(state.distance,state.seconds).total);
 
     const remain = routeRemain(s);
-    $('remainVal').textContent = remain===null?'—':(remain>=1000?(remain/1000).toFixed(1)+' km':Math.round(remain)+' m');
-    const eta = (remain!==null&&kmh&&kmh>1)?Math.max(1,Math.round(remain/(kmh/3.6)/60)):null;
-    $('etaVal').textContent = eta===null?'—':eta+' 分钟';
 
     const routeText={none:'未规划路线',loading:'路线加载中',ready:'路线 '+s.path.length+' 点',failed:'规划失败'}[s.pathState]||s.pathState;
     $('pillRoute').textContent = routeText;
@@ -1267,7 +1144,7 @@ const App = (() => {
     $('pillMode').className = 'pill '+(state.mode==='demo'?'':'info');
 
     drawInset(s);
-    updateParkMap(s,p,poseOk,remain);
+    updateNavMap(s,p,poseOk,remain,kmh);
     if(state.view==='settle') renderSettle();
   }
 
@@ -1368,7 +1245,7 @@ const App = (() => {
   });
 
   data.on(render);
-  initParkMap();
+  initNavMap();
   // 页面脚本就绪，通知车机原生可以开始推 UDP 报文
   if (NATIVE && NATIVE.pageReady) { try { NATIVE.pageReady(); } catch (e) {} }
   show('welcome');
@@ -1383,10 +1260,9 @@ const App = (() => {
   }
 
   function recenterMap(){
-    if(!parkMap) return;
-    parkMap.resize();
-    parkMap.render();
-    toast('地图已回到全览');
+    if(!navView) return;
+    navView.resetView();
+    toast('已回到当前车辆视角');
   }
 
   return {go,goWelcome,scanBoard,toggleChk,startTrip,confirmEnd,toggleSwitch,adjustTemp,fanPick,togglePark,recenterMap,
