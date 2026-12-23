@@ -10,6 +10,7 @@
 | [docs/protocol.md](docs/protocol.md) | 双通道总说明：MQTT 字段、UDP v1 收发、超时、屏幕侧行为 |
 | [docs/udp-protocol-v1.md](docs/udp-protocol-v1.md) | 算法同学定稿的 UDP v1 协议原文 |
 | [docs/下一步-接入v1-2026-12-16.md](docs/下一步-接入v1-2026-12-16.md) | v1 接入进度、现场联调步骤、真实 origin 待取 |
+| [docs/3D导航方案-2026-12-23.md](docs/3D导航方案-2026-12-23.md) | 3D 跟随视角导航方向：能做/合成/做不到的边界、实车模型、接入真实数据的计划 |
 | [docs/接口契约-订单与计费-2026-12-09.md](docs/接口契约-订单与计费-2026-12-09.md) | 订单/计费 5 个 HTTP 接口与已确认决策（预付 200、停车计费、双端结束） |
 | [docs/打包APK.md](docs/打包APK.md) | 重建 APK 的一条命令与常见报错 |
 | [deploy/README.md](deploy/README.md) · [deploy/账号与权限.md](deploy/账号与权限.md) | 服务器部署（nginx / systemd / UFW）与子用户权限 |
@@ -21,6 +22,7 @@
 - `车机屏原型.html` 是唯一维护源，构建时拷进 APK 的 `assets/index.html`
 - `assets/js/omo-data.js`：数据适配层。v1 接收机（车辆过滤、会话切换、seq 去重、分包重组、清除包、500ms/3s/6s 超时、quality 过滤）与旧 v0 兼容分支
 - `assets/js/park-map.js` + `park-route-data.js` + `park-scene-data.js`：Canvas 矢量地图（环线 142 点 / 527 m，来自实跑轨迹；水面与建筑为视觉示意，非实测）
+- `_proto/nav3d.html`：3D 跟随视角导航原型（Canvas 2D 手写透视相机，无第三方库；车辆按实车橙黑敞篷接驳车建模，沿现有环线自动行驶）。目前是独立原型，尚未接入主页面与 APK，方向与边界见上述方案文档；截图 `_shots/nav3d-proto.png`、`_shots/nav3d-car-zoom.png`
 - MQTT 由原生 `MqttFeed.kt` 收包后经 `window.OmoPush` 推给页面（GeckoView 探针走应用内 SSE）
 
 数据源优先级：`?stream=` > `?demo=1` > live。`?view=dashboard|map|media|guide|control|settle` 可直跳视图。

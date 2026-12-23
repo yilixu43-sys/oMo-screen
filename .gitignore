@@ -12,6 +12,7 @@
 *.jks
 *.keystore
 /build-viewport.log
+*.miora
 
 # 算法同学的车端代码包，含明文账号密码，绝不进仓库
 /src/
