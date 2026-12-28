@@ -31,14 +31,18 @@ android {
         applicationId = "com.omo.passenger.gecko"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.3-gecko"
+        versionCode = 4
+        versionName = "0.4-gecko"
 
         buildConfigField("String", "MQTT_HOST", quoted(localProp("omo.mqtt.host")))
         buildConfigField("int", "MQTT_PORT", localProp("omo.mqtt.port", "1883").toIntOrNull()?.toString() ?: "1883")
         buildConfigField("String", "MQTT_USER", quoted(localProp("omo.mqtt.user")))
         buildConfigField("String", "MQTT_PASS", quoted(localProp("omo.mqtt.pass")))
         buildConfigField("String", "MQTT_DEVICE_ID", quoted(localProp("omo.mqtt.deviceId", "OMO_0008")))
+
+        // 订单/计费后端（与主包共用 local.properties 的 omo.api.*）
+        buildConfigField("String", "API_BASE", quoted(localProp("omo.api.base")))
+        buildConfigField("String", "API_TOKEN", quoted(localProp("omo.api.token")))
 
         // GeckoView 每个 ABI 约 40 MB，只打最可能用的 64 位；车机若是 32 位系统改这里
         ndk {

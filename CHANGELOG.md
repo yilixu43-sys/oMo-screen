@@ -1,4 +1,17 @@
 # 变更记录
+## 1.0.5-board1 — 2026-12-28
+- 新增 `assets/js/omo-trip.js`：订单/计费接口客户端，按契约实现 `GET /api/trip/current`、`GET /api/trip/{id}/bill`、`POST /api/trip/{id}/end`（幂等）、`POST /api/trip/verify`；统一返回 `{ok,status,data,error}`，网络错误/超时也 resolve，由页面降级。
+- 三种传输：浏览器 `fetch`（`?api=&token=` 调试）；主 APK 原生桥 `OmoNative.httpJson`（页面跑在 `https://appassets.androidplatform.net`，直连 http 会被 `MIXED_CONTENT_NEVER_ALLOW` 拦，且绕开 CORS）；Gecko 探针包本机 `/api-proxy`。
+- 主页面 `车机屏原型.html` 接入 API 模式：
+  - 每 5 秒轮询 `current`：`running/parked` 自动进行程页并同步 `/bill`；`settling/closed` 自动切结算页（小程序结束也能感知）；`none` 且此前是后端行程则回迎宾页；轮询失败不改页面状态。
+  - 订单编号 / 路线 / 乘客手机 / 核载 / 预估费用 / 计费规则按订单字段回填，`fareRule` 不再写死（默认 0.5/10/1.5/5 仅作兜底）；账单页显示后端账单或本地预估的来源说明。
+  - `end` 失败不改变状态：按钮恢复、提示「结算失败，请重试」；成功用结算单渲染预付/应退/closedBy。
+  - 无接口配置时行为与 1.0.4 一致（本地流程、3D 地图、`?demo=1`）。
+- 原生：`MainActivity` 增加 `getConfig()`（apiBase/apiToken/vehicleId/screenIp）与 `httpJson()`；`LocalFeedServer` 增加 `/api-config` 与 `/api-proxy`（转发 Authorization，支持 GET/POST）；两包从 `local.properties` 读取 `omo.api.base` / `omo.api.token`（默认空）。
+- 启动时若本机 IP 不是 `192.168.1.100`，toast 提示一次（车端固定发往该地址）。
+- 新增 `tools/mock-api.mjs`（契约 mock + `/api/dev/start`、`/api/dev/close`）与 `tools/test-omo-trip.mjs`（22 项通过）。
+- 重新构建主包（1.0.5-board1 / versionCode 6，6.7 MB）与探针包（0.4-gecko / versionCode 4，96 MB）；新增 `docs/装车前检查清单-2026-12-28.md`；截图 `_shots/api-trip-running.png`、`_shots/api-settle-live.png`、`_shots/api-settle-closed.png`。
+
 ## 1.0.4-board1 — 2026-12-23
 - 3D 导航场景细节打磨（`assets/js/nav3d.js`，原型 `_proto/nav3d.html` 同步）：
   - 行道树不再是单个绿色圆球：改为 384×480 精灵缓存（3 个变体：深绿阔叶 / 偏黄绿 / 高窄冠），含渐细树干、树皮纹、主枝、后/中/前 + 边缘叶团簇树冠与叶片点彩，地面投影独立绘制，按点位哈希选变体并做缩放抖动。

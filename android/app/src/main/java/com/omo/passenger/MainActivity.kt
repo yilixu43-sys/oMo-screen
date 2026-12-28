@@ -20,7 +20,9 @@ import java.io.ByteArrayInputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.HttpURLConnection
+import java.net.Inet4Address
 import java.net.InetSocketAddress
+import java.net.NetworkInterface
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.util.concurrent.atomic.AtomicBoolean
@@ -134,6 +136,25 @@ class MainActivity : AppCompatActivity() {
             Thread({ doHttpGet(url, id) }, "omo-http").apply { isDaemon = true; start() }
         }
 
+        /** 订单/计费接口用：支持方法、请求头与 JSON 体，结果同样走 window.__omoHttpDone */
+        @JavascriptInterface
+        fun httpJson(method: String, url: String, headersJson: String, body: String, id: String) {
+            Thread({ doHttpJson(method, url, headersJson, body, id) }, "omo-http").apply { isDaemon = true; start() }
+        }
+
+        /**
+         * 页面启动时读取运行配置：
+         *   apiBase / apiToken / vehicleId —— 订单计费后端（local.properties 的 omo.api.*）
+         *   screenIp —— 本机局域网 IPv4，用于提示「车端固定发往 192.168.1.100，本机不是这个地址就收不到位姿」
+         */
+        @JavascriptInterface
+        fun getConfig(): String = JSONObject().apply {
+            put("apiBase", BuildConfig.API_BASE)
+            put("apiToken", BuildConfig.API_TOKEN)
+            put("vehicleId", BuildConfig.MQTT_DEVICE_ID)
+            put("screenIp", localIpv4())
+        }.toString()
+
         @JavascriptInterface
         fun log(msg: String) {
             Log.i(TAG, msg)
@@ -167,6 +188,64 @@ class MainActivity : AppCompatActivity() {
             "window.__omoHttpDone && window.__omoHttpDone(" +
                 JSONObject.quote(id) + "," + status + "," + JSONObject.quote(body) + ")"
         )
+    }
+
+    private fun doHttpJson(method: String, url: String, headersJson: String, body: String, id: String) {
+        var conn: HttpURLConnection? = null
+        var status = 0
+        var resp = ""
+        try {
+            val m = method.uppercase()
+            conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = m
+                connectTimeout = HTTP_TIMEOUT_MS
+                readTimeout = HTTP_TIMEOUT_MS
+                useCaches = false
+                instanceFollowRedirects = false
+                setRequestProperty("Accept", "application/json")
+            }
+            if (headersJson.isNotBlank()) {
+                val h = JSONObject(headersJson)
+                h.keys().forEach { k -> conn!!.setRequestProperty(k, h.optString(k)) }
+            }
+            if (body.isNotEmpty() && m != "GET") {
+                conn!!.doOutput = true
+                conn!!.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            }
+            status = conn!!.responseCode
+            val stream = if (status in 200..299) conn!!.inputStream else conn!!.errorStream
+            resp = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+        } catch (e: Exception) {
+            status = 0
+            resp = e.message ?: e.javaClass.simpleName
+            Log.w(TAG, "httpJson $method $url -> $resp")
+        } finally {
+            conn?.disconnect()
+        }
+        callJs(
+            "window.__omoHttpDone && window.__omoHttpDone(" +
+                JSONObject.quote(id) + "," + status + "," + JSONObject.quote(resp) + ")"
+        )
+    }
+
+    /** 本机局域网 IPv4（排除回环与 169.254 链路本地地址）；取不到返回空串 */
+    private fun localIpv4(): String {
+        try {
+            val ifaces = NetworkInterface.getNetworkInterfaces() ?: return ""
+            for (ni in java.util.Collections.list(ifaces)) {
+                if (!ni.isUp || ni.isLoopback) continue
+                for (addr in java.util.Collections.list(ni.inetAddresses)) {
+                    if (addr is Inet4Address && !addr.isLoopbackAddress) {
+                        val s = addr.hostAddress ?: continue
+                        if (s.startsWith("169.254.")) continue
+                        return s
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "localIpv4: ${e.message}")
+        }
+        return ""
     }
 
     /* ---------- UDP 50050：车端主动推，屏幕只收不回 ---------- */

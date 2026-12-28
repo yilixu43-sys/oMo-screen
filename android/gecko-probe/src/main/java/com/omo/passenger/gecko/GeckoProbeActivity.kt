@@ -17,7 +17,9 @@ import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
 import java.net.DatagramPacket
 import java.net.DatagramSocket
+import java.net.Inet4Address
 import java.net.InetSocketAddress
+import java.net.NetworkInterface
 import java.net.SocketTimeoutException
 import java.net.URLEncoder
 import java.util.concurrent.atomic.AtomicBoolean
@@ -66,7 +68,13 @@ class GeckoProbeActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         // 1) 本地服务先起：页面要靠它拿资源、事件流和路径代理
-        val server = LocalFeedServer(assets)
+        val server = LocalFeedServer(
+            assets,
+            apiBase = BuildConfig.API_BASE,
+            apiToken = BuildConfig.API_TOKEN,
+            vehicleId = BuildConfig.MQTT_DEVICE_ID,
+            screenIp = localIpv4()
+        )
         localPort = server.start(LOCAL_PORT)
         if (localPort == 0) {
             showFatal(RuntimeException("本地端口被占用，无法启动页面服务"))
@@ -260,6 +268,26 @@ class GeckoProbeActivity : AppCompatActivity() {
     private fun stopMqtt() {
         mqtt?.stop()
         mqtt = null
+    }
+
+    /** 本机局域网 IPv4（排除回环与 169.254 链路本地地址）；取不到返回空串 */
+    private fun localIpv4(): String {
+        try {
+            val ifaces = NetworkInterface.getNetworkInterfaces() ?: return ""
+            for (ni in java.util.Collections.list(ifaces)) {
+                if (!ni.isUp || ni.isLoopback) continue
+                for (addr in java.util.Collections.list(ni.inetAddresses)) {
+                    if (addr is Inet4Address && !addr.isLoopbackAddress) {
+                        val s = addr.hostAddress ?: continue
+                        if (s.startsWith("169.254.")) continue
+                        return s
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "localIpv4: ${e.message}")
+        }
+        return ""
     }
 
     /* ---------- 生命周期 ---------- */

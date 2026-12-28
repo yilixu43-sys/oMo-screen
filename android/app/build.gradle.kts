@@ -30,8 +30,8 @@ android {
         applicationId = "com.omo.passenger"
         minSdk = 26
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.0.4-board1"
+        versionCode = 6
+        versionName = "1.0.5-board1"
 
         // 空值表示未配置，原生不会去连 MQTT，页面照常显示"未连接"
         buildConfigField("String", "MQTT_HOST", quoted(localProp("omo.mqtt.host")))
@@ -39,6 +39,11 @@ android {
         buildConfigField("String", "MQTT_USER", quoted(localProp("omo.mqtt.user")))
         buildConfigField("String", "MQTT_PASS", quoted(localProp("omo.mqtt.pass")))
         buildConfigField("String", "MQTT_DEVICE_ID", quoted(localProp("omo.mqtt.deviceId", "OMO_0008")))
+
+        // 订单/计费后端（接口契约见 docs/接口契约-订单与计费-2026-12-09.md）
+        // 留空表示未接后端，页面保持本地流程；填 http://IP:8080 与设备令牌即启用
+        buildConfigField("String", "API_BASE", quoted(localProp("omo.api.base")))
+        buildConfigField("String", "API_TOKEN", quoted(localProp("omo.api.token")))
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

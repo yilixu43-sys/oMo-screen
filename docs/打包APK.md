@@ -62,6 +62,15 @@ JDK 位置：`C:\Users\Xuyili\.gradle\jdks\jdk-25.0.5.1+2`
 
 `local.properties` 里的 MQTT 参数是通过 BuildConfig 注入的，配置缓存会让改动**不生效**，表现为"明明改了 Broker 还是连旧的"。加这个参数最稳。
 
+订单/计费接口的地址与令牌也走同一份 `local.properties`（两个包共用），留空就是不接后端：
+
+```properties
+omo.api.base=http://106.52.77.123:8080
+omo.api.token=<后端下发的设备令牌>
+```
+
+填完必须带 `--no-configuration-cache` 重建，包内 `BuildConfig.API_BASE` / `API_TOKEN` 才会更新。
+
 ---
 
 ## 三、确认新页面真的进去了
@@ -72,18 +81,21 @@ JDK 位置：`C:\Users\Xuyili\.gradle\jdks\jdk-25.0.5.1+2`
 cd D:/dev/my-website/android/app/build/outputs/apk/debug
 unzip -p app-debug.apk assets/index.html | grep -c renderSettle        # 应为 4
 unzip -p app-debug.apk assets/assets/js/nav3d.js | grep -c makeTreeSprite  # 应为 2（3D 场景新代码）
+unzip -p app-debug.apk assets/assets/js/omo-trip.js | grep -c fromEnvironment  # 应为 1（订单接口客户端）
 ```
 
-- 第一条返回 **4**、第二条返回 **2** → 是新页面、新 3D 场景
+- 第一条返回 **4**、第二条返回 **2**、第三条返回 **1** → 是新页面、新 3D 场景、新订单接口
 - 返回 **0** → 打进去的是旧页面/旧资源，检查是不是漏了 `assets` 拷贝任务
 
-也可以直接比对大小（2026-12-23，1.0.4-board1）：
+也可以直接比对大小（2026-12-28，1.0.5-board1）：
 
 ```bash
-unzip -p app-debug.apk assets/index.html | wc -c        # 应为 83952
+unzip -p app-debug.apk assets/index.html | wc -c        # 应为 96247
 unzip -p app-debug.apk assets/assets/js/nav3d.js | wc -c # 应为 48934
+unzip -p app-debug.apk assets/assets/js/omo-trip.js | wc -c # 应为 9645
 ls -la D:/dev/my-website/车机屏原型.html                # 两边应一致
 ls -la D:/dev/my-website/assets/js/nav3d.js             # 两边应一致
+ls -la D:/dev/my-website/assets/js/omo-trip.js          # 两边应一致
 ```
 
 ---
@@ -106,15 +118,15 @@ adb shell am start -n com.omo.passenger/.MainActivity
 `android/app/build.gradle.kts`：
 
 ```kotlin
-versionCode = 5
-versionName = "1.0.4-board1"
+versionCode = 6
+versionName = "1.0.5-board1"
 ```
 
 现场经常要区分"装的是哪一版"，建议每次给外部发版就 +1：
 
 ```kotlin
-versionCode = 6
-versionName = "1.0.5-board1"
+versionCode = 7
+versionName = "1.0.6-board1"
 ```
 
 改完必须重新打包（第 1 步）。安装后可在屏上「设置 → 应用信息」核对版本。

@@ -2,6 +2,7 @@ package com.omo.passenger.gecko
 
 import android.content.res.AssetManager
 import android.util.Log
+import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.OutputStream
 import java.net.HttpURLConnection
@@ -16,16 +17,24 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * 只监听 127.0.0.1 的极小 HTTP 服务，替自带引擎（GeckoView）补三件事：
+ * 只监听 127.0.0.1 的极小 HTTP 服务，替自带引擎（GeckoView）补几件事：
  *
  *   GET /index.html ...   把 APK 里的 assets 当静态站点发出去（同源，省掉一切跨域问题）
  *   GET /stream           SSE，把 UDP / MQTT 数据推给页面，格式与 tools/udp-bridge.mjs 一致
  *   GET /path?u=<url>     代理车端的路径接口：绕过 CORS，也绕开车端没配响应头的情况
+ *   GET /api-config       订单/计费后端配置 {base, token, vehicleId}（为空表示未接后端）
+ *   *   /api-proxy?u=<url> 代理订单/计费接口（GET/POST），转发 Authorization，绕开 CORS
  *
  * GeckoView 从 1xx 版本起移除了 evaluateJS，原生没法直接调用页面函数；
  * 走「页面自己连本地事件流」这条既有通道反而更稳，而且和网页端调试用同一套协议。
  */
-class LocalFeedServer(private val assets: AssetManager) {
+class LocalFeedServer(
+    private val assets: AssetManager,
+    private val apiBase: String = "",
+    private val apiToken: String = "",
+    private val vehicleId: String = "",
+    private val screenIp: String = ""
+) {
 
     companion object {
         private const val TAG = "OmoFeedServer"
@@ -110,14 +119,31 @@ class LocalFeedServer(private val assets: AssetManager) {
             sock.soTimeout = 30000
             val input = BufferedInputStream(sock.getInputStream())
             val head = readHead(input) ?: run { sock.close(); return }
-            val requestLine = head.lineSequence().firstOrNull() ?: ""
+            val lines = head.lineSequence().toList()
+            val requestLine = lines.firstOrNull() ?: ""
             val parts = requestLine.split(' ')
             if (parts.size < 2) { sock.close(); return }
+            val method = parts[0].uppercase()
             val path = parts[1]
+            val headers = HashMap<String, String>()
+            for (ln in lines.drop(1)) {
+                val k = ln.indexOf(':')
+                if (k > 0) headers[ln.substring(0, k).trim().lowercase()] = ln.substring(k + 1).trim()
+            }
 
             when {
                 path.startsWith("/stream") -> sse(sock)
                 path.startsWith("/path") -> proxy(sock, path)
+                path.startsWith("/api-config") -> {
+                    val body = JSONObject()
+                        .put("base", apiBase)
+                        .put("token", apiToken)
+                        .put("vehicleId", vehicleId)
+                        .put("screenIp", screenIp)
+                        .toString()
+                    respond(sock, 200, "application/json; charset=utf-8", body.toByteArray())
+                }
+                path.startsWith("/api-proxy") -> proxyApi(sock, method, path, headers, input)
                 path.startsWith("/health") -> {
                     val body = "{\"ok\":true,\"port\":$port,\"clients\":${clients.size}," +
                         "\"frames\":${rxFrames.get()},\"path\":${pathRequests.get()},\"pathErr\":${pathErrors.get()}}"
@@ -209,6 +235,63 @@ class LocalFeedServer(private val assets: AssetManager) {
             conn?.disconnect()
         }
         respond(sock, status, "application/json; charset=utf-8", body.toByteArray())
+    }
+
+    /* ---------- 订单/计费接口代理（GET/POST，转发 Authorization） ---------- */
+
+    private fun proxyApi(sock: Socket, method: String, path: String, headers: Map<String, String>, input: BufferedInputStream) {
+        pathRequests.incrementAndGet()
+        val query = path.substringAfter('?', "")
+        val target = query.split('&')
+            .firstOrNull { it.startsWith("u=") }
+            ?.substring(2)
+            ?.let { URLDecoder.decode(it, "UTF-8") }
+        if (target.isNullOrEmpty()) {
+            respond(sock, 400, "application/json; charset=utf-8", "{\"error\":\"missing u\"}".toByteArray())
+            return
+        }
+        // POST 请求体按 Content-Length 读出（接口约定都是小 JSON）
+        val len = headers["content-length"]?.toIntOrNull() ?: 0
+        val body = if (method != "GET" && method != "HEAD" && len in 1..65536) {
+            val b = ByteArray(len)
+            var off = 0
+            while (off < len) {
+                val r = input.read(b, off, len - off)
+                if (r < 0) break
+                off += r
+            }
+            String(b, 0, off, Charsets.UTF_8)
+        } else null
+
+        var status = 502
+        var respBody = "{\"error\":\"proxy failed\"}"
+        var conn: HttpURLConnection? = null
+        try {
+            conn = (URL(target).openConnection() as HttpURLConnection).apply {
+                requestMethod = method
+                connectTimeout = HTTP_TIMEOUT_MS
+                readTimeout = HTTP_TIMEOUT_MS
+                useCaches = false
+                instanceFollowRedirects = false
+                setRequestProperty("Accept", "application/json")
+            }
+            headers["authorization"]?.let { conn.setRequestProperty("Authorization", it) }
+            if (body != null) {
+                conn.doOutput = true
+                conn.setRequestProperty("Content-Type", headers["content-type"] ?: "application/json")
+                conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            }
+            status = conn.responseCode
+            val stream = if (status in 200..299) conn.inputStream else conn.errorStream
+            respBody = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+        } catch (e: Exception) {
+            pathErrors.incrementAndGet()
+            respBody = "{\"error\":\"" + (e.message ?: e.javaClass.simpleName).replace("\"", "'") + "\"}"
+            Log.w(TAG, "代理 $method $target 失败：${e.message}")
+        } finally {
+            conn?.disconnect()
+        }
+        respond(sock, status, "application/json; charset=utf-8", respBody.toByteArray())
     }
 
     /* ---------- 静态资源 ---------- */

@@ -296,13 +296,13 @@ img{display:block}
   <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:26px;flex:1;min-height:0">
     <div class="card" style="display:flex;flex-direction:column">
       <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h5"/></svg>订单信息</div>
-      <div class="row"><div class="row-main"><div class="row-d">订单编号</div></div><div class="row-r" style="font-weight:600">OMO202611120831</div></div>
-      <div class="row"><div class="row-main"><div class="row-d">行程路线</div></div><div class="row-r" style="font-weight:600">图书馆广场 · 环线</div></div>
-      <div class="row"><div class="row-main"><div class="row-d">乘客手机</div></div><div class="row-r">138****1234</div></div>
-      <div class="row"><div class="row-main"><div class="row-d">核载人数</div></div><div class="row-r">2 人</div></div>
-      <div class="row"><div class="row-main"><div class="row-d">预估费用</div></div><div class="row-r" style="color:var(--primary2);font-weight:700">约 ¥35</div></div>
+      <div class="row"><div class="row-main"><div class="row-d">订单编号</div></div><div class="row-r" style="font-weight:600" id="briefOrderNo">—</div></div>
+      <div class="row"><div class="row-main"><div class="row-d">行程路线</div></div><div class="row-r" style="font-weight:600" id="briefRoute">图书馆广场 · 环线</div></div>
+      <div class="row"><div class="row-main"><div class="row-d">乘客手机</div></div><div class="row-r" id="briefPhone">138****1234</div></div>
+      <div class="row"><div class="row-main"><div class="row-d">核载人数</div></div><div class="row-r" id="briefSeats">2 人</div></div>
+      <div class="row"><div class="row-main"><div class="row-d">预估费用</div></div><div class="row-r" id="briefEst" style="color:var(--primary2);font-weight:700">约 ¥35</div></div>
       <div style="flex:1"></div>
-      <div style="background:var(--surface2);border-radius:14px;padding:16px 18px;font-size:15px;color:var(--muted)">费用规则：时间费 <strong>0.5 元/分钟</strong>；里程费起步 <strong>10 元</strong>含 <strong>1.5km</strong>，超出部分 <strong>5 元/km</strong></div>
+      <div style="background:var(--surface2);border-radius:14px;padding:16px 18px;font-size:15px;color:var(--muted)" id="briefRule">费用规则：时间费 <strong>0.5 元/分钟</strong>；里程费起步 <strong>10 元</strong>含 <strong>1.5km</strong>，超出部分 <strong>5 元/km</strong></div>
     </div>
     <div class="card" style="display:flex;flex-direction:column">
       <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>发车前安全确认</div>
@@ -548,13 +548,13 @@ img{display:block}
   <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:24px;flex:1;min-height:0">
     <div class="card" style="display:flex;flex-direction:column">
       <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/></svg><span id="settleLeftTitle">订单信息</span></div>
-      <div class="settle-vehicle"><img src="assets/car.png" alt="OMO 橙黑色接驳车"><div><b id="settleVid">—</b><div class="row-d">图书馆广场 · 环线</div></div></div>
+      <div class="settle-vehicle"><img src="assets/car.png" alt="OMO 橙黑色接驳车"><div><b id="settleVid">—</b><div class="row-d" id="settleRouteName">图书馆广场 · 环线</div></div></div>
 
       <!-- 行程中：只读订单与实时进度 -->
       <div id="settleLive">
-        <div class="row"><div class="row-main"><div class="row-d">订单编号</div></div><div class="row-r" style="font-weight:600">OMO202611120831</div></div>
-        <div class="row"><div class="row-main"><div class="row-d">行程路线</div></div><div class="row-r" style="font-weight:600">图书馆广场 · 环线</div></div>
-        <div class="row"><div class="row-main"><div class="row-d">乘客手机</div></div><div class="row-r">138****1234</div></div>
+        <div class="row"><div class="row-main"><div class="row-d">订单编号</div></div><div class="row-r" style="font-weight:600" id="orderNoVal">—</div></div>
+        <div class="row"><div class="row-main"><div class="row-d">行程路线</div></div><div class="row-r" style="font-weight:600" id="orderRouteVal">图书馆广场 · 环线</div></div>
+        <div class="row"><div class="row-main"><div class="row-d">乘客手机</div></div><div class="row-r" id="orderPhoneVal">138****1234</div></div>
         <div class="row"><div class="row-main"><div class="row-d">实时里程</div></div><div class="row-r" style="font-weight:700" id="liveMile">0.0 km</div></div>
         <div class="row"><div class="row-main"><div class="row-d">实时时长</div></div><div class="row-r" style="font-weight:700" id="liveTime">00:00</div></div>
         <div style="background:var(--surface2);border-radius:14px;padding:16px 18px;font-size:15px;color:var(--muted);margin-top:6px;line-height:1.6">
@@ -581,8 +581,8 @@ img{display:block}
     </div>
     <div class="card" style="display:flex;flex-direction:column;min-height:0">
       <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>费用明细</div>
-      <div class="row"><div class="row-main">时间费（0.5 元/分钟 × <span id="feeMin">0</span> 分钟）</div><div class="row-r" id="feeTime">¥0.0</div></div>
-      <div class="row"><div class="row-main">里程费（起步 10 元含 1.5km，超出 5 元/km）</div><div class="row-r" id="feeDist">¥10.0</div></div>
+      <div class="row"><div class="row-main">时间费（<span id="feeTimeRate">0.5</span> 元/分钟 × <span id="feeMin">0</span> 分钟）</div><div class="row-r" id="feeTime">¥0.0</div></div>
+      <div class="row"><div class="row-main">里程费（起步 <span id="feeBaseFare">10</span> 元含 <span id="feeBaseKm">1.5</span>km，超出 <span id="feePerKm">5</span> 元/km）</div><div class="row-r" id="feeDist">¥10.0</div></div>
       <div class="row"><div class="row-main row-t">应付合计</div><div class="row-r" style="font-size:24px;font-weight:800;color:var(--primary2)" id="feeTotal">¥0.0</div></div>
       <div style="margin-top:16px">
         <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:7px"><span>时间费占比</span><span id="feeTimePct">0%</span></div>
@@ -597,7 +597,7 @@ img{display:block}
       <div style="flex:1"></div>
       <div style="background:var(--surface2);border-radius:14px;padding:16px 18px;font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:14px">
         <b style="color:var(--text)">计费规则</b><br>
-        时间费 0.5 元/分钟，按整分钟计；里程费起步 10 元含 1.5 km，超出部分 5 元/km，不足 1 km 按 1 km 计。<br>
+        时间费 <span id="ruleTimePerMin">0.5</span> 元/分钟，按整分钟计；里程费起步 <span id="ruleBaseFare">10</span> 元含 <span id="ruleBaseKm">1.5</span> km，超出部分 <span id="rulePerKm">5</span> 元/km，不足 1 km 按 1 km 计。<br>
         临时停车期间照常计费；预付金额多退少补。
       </div>
       <div id="settleBillNote" style="font-size:14px;color:var(--muted);line-height:1.6">费用按时间与里程实时累加，结束行程后统一结算；当前数字为预估值。</div>
@@ -626,6 +626,7 @@ img{display:block}
 <script src="assets/js/park-scene-data.js"></script>
 <script src="assets/js/nav3d.js"></script>
 <script src="assets/js/omo-data.js"></script>
+<script src="assets/js/omo-trip.js"></script>
 <script>
 /* ============================================================
    鸥眸共享 · 车机屏交互逻辑
@@ -635,7 +636,8 @@ img{display:block}
      ?demo=1      本地模拟（离线演示用，界面会标注“本地模拟”）
      ?stream=URL  连开发桥接的事件流（node tools/udp-bridge.mjs）
      ?live=1      显式声明等车机原生数据（与无参数等价）
-   页面只读，不向车辆发送任何控制指令。
+     ?api=URL&token=令牌  接入订单/计费后端接口（缺省则不调用任何 /api，保持本地流程）
+   页面只读，不向车辆发送任何控制指令（唯一写操作是结束行程 POST /api/trip/{id}/end）。
 ============================================================ */
 const App = (() => {
   const $ = id => document.getElementById(id);
@@ -651,7 +653,8 @@ const App = (() => {
     view:'welcome', running:false, parking:false, ended:false,
     speed:0, battery:null, distance:0, seconds:0,
     temp:24, playing:true, volume:60, rating:0,
-    auto:'等待数据', lowWarned:false, odomBase:null, mode:'demo'
+    auto:'等待数据', lowWarned:false, odomBase:null, mode:'demo',
+    trip:null, bill:null, settle:null   // 后端订单/账单/结算单（无后端接口时保持 null，走本地逻辑）
   };
 
   // Presentation-only perspective motion; business state remains read-only.
@@ -690,14 +693,57 @@ const App = (() => {
   })();
 
 
-  /* ---------- 费用计算（与小程序同一规则） ---------- */
-  const PREPAID = 200;          // 已确认：预付固定 200 元；将来接口下发就改成读 trip.prepaid
-  function calcFare(distance, seconds){
+  /* ---------- 费用计算（与小程序同一规则；有后端 fareRule 时按订单下发规则算） ---------- */
+  const PREPAID = 200;          // 默认预付固定 200 元；接口下发 trip.prepaid 时以接口为准
+  const DEFAULT_RULE = { version:'v1', timePerMin:0.5, baseFare:10, baseKm:1.5, perKm:5 };
+  function numOr(v, d){
+    if(v===null || v===undefined || v==='') return d;
+    const n = Number(v);
+    return isFinite(n) ? n : d;
+  }
+  function trimNum(n){ return String(Math.round(n*1000)/1000); }
+  function fareRule(){
+    const r = state.trip && state.trip.fareRule;
+    if(!r) return DEFAULT_RULE;
+    return {
+      version: r.version || DEFAULT_RULE.version,
+      timePerMin: numOr(r.timePerMin, DEFAULT_RULE.timePerMin),
+      baseFare: numOr(r.baseFare, DEFAULT_RULE.baseFare),
+      baseKm: numOr(r.baseKm, DEFAULT_RULE.baseKm),
+      perKm: numOr(r.perKm, DEFAULT_RULE.perKm)
+    };
+  }
+  function prepaidAmount(){
+    const p = state.trip ? Number(state.trip.prepaid) : NaN;
+    return (isFinite(p) && p > 0) ? p : PREPAID;
+  }
+  function calcFare(distance, seconds, rule){
+    rule = rule || fareRule();
     const mins = Math.floor(seconds/60);
-    const timeFee = mins*0.5;
-    const extra = distance>1.5 ? Math.ceil(distance-1.5) : 0;
-    const distFee = 10 + extra*5;
+    const timeFee = mins * rule.timePerMin;
+    const extra = distance > rule.baseKm ? Math.ceil(distance - rule.baseKm) : 0;
+    const distFee = rule.baseFare + extra * rule.perKm;
     return {mins, timeFee, distFee, total:timeFee+distFee};
+  }
+  /* 当前费用：结算单 > 后端账单 > 本地按规则预估（source 标明来源，页面据此提示） */
+  function currentFare(){
+    const rule = fareRule(), prepaid = prepaidAmount();
+    const src = state.settle || state.bill;
+    if(src){
+      const timeFee = numOr(src.timeFee, 0);
+      const distFee = numOr(src.distanceFee, 0);
+      const total = numOr(src.total, timeFee + distFee);
+      const p = numOr(src.prepaid, prepaid);
+      return {
+        mins: Math.floor(numOr(src.durationS, 0)/60),
+        timeFee, distFee, total, prepaid: p,
+        refund: numOr(src.refund, Math.max(0, p - total)),
+        source: state.settle ? 'settle' : 'bill'
+      };
+    }
+    const f = calcFare(state.distance, state.seconds, rule);
+    return {mins:f.mins, timeFee:f.timeFee, distFee:f.distFee, total:f.total,
+      prepaid, refund:Math.max(0, prepaid - f.total), source:'local'};
   }
   const fmt = n => n.toFixed(1);
   const fmtTime = s => String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
@@ -739,14 +785,21 @@ const App = (() => {
   function goWelcome(){
     closeModal();
     Object.assign(state,{running:false,parking:false,ended:false,speed:0,distance:0,
-      seconds:0,rating:0,lowWarned:false,odomBase:null});
+      seconds:0,rating:0,lowWarned:false,odomBase:null,trip:null,bill:null,settle:null});
     $('dock').classList.add('hidden');
     $('tbPhase').textContent='迎宾待车';
+    if(apiOn) applyTripFields(null);
     render(); show('welcome');
   }
 
   /* ---------- 流程动作 ---------- */
   function scanBoard(){
+    // 接了后端接口：订单由小程序扫码创建，屏幕不伪造核验成功，只立即拉一次当前行程
+    if(apiOn){
+      toast('请使用小程序扫码，屏幕会自动进入行程');
+      pollTrip();
+      return;
+    }
     toast('订单核验成功');
     setTimeout(()=>{ $('dock').classList.add('hidden'); show('briefing'); },500);
   }
@@ -764,7 +817,7 @@ const App = (() => {
     show('dashboard');
   }
   /* 结束行程：屏幕和小程序都能触发，所以本地必须防重复提交。
-     接上后端后，这里换成 POST /api/trip/{id}/end（幂等，重复调用返回同一份结算单）；
+     接了后端接口时调 POST /api/trip/{id}/end（幂等，重复调用返回同一份结算单）；
      失败不改变页面状态，恢复按钮并提示重试 —— 没拿到结算单就不能假装已结束。 */
   let ending = false;
   function setEndBtn(busy){
@@ -782,33 +835,101 @@ const App = (() => {
     if(ending || state.ended) return;
     ending = true; setEndBtn(true);
     closeModal();
-    state.running=false; state.ended=true;
-    $('tbPhase').textContent='到达结算';
-    show('settle');
-    renderSettle();
-    ending = false;
+    // 没接后端接口（或当前不是后端行程）：保持原本地结束流程
+    if(!apiOn || !tripApi || !state.trip || !state.trip.tripId){
+      state.running=false; state.ended=true;
+      $('tbPhase').textContent='到达结算';
+      show('settle');
+      renderSettle();
+      ending = false; setEndBtn(false);
+      return;
+    }
+    // 接了后端：POST /api/trip/{id}/end（幂等）。失败不改页面状态，恢复按钮并提示重试
+    const tripId = state.trip.tripId;
+    tripApi.end(tripId).then(function(r){
+      ending = false; setEndBtn(false);
+      if(r.ok && r.data && r.data.tripId){
+        state.settle = r.data;
+        state.running=false; state.ended=true;
+        if(r.data.distanceM!=null) state.distance = Number(r.data.distanceM)/1000;
+        if(r.data.durationS!=null) state.seconds = Number(r.data.durationS);
+        $('tbPhase').textContent='到达结算';
+        show('settle');
+        renderSettle();
+      } else {
+        toast('结算失败，请重试');
+      }
+    }).catch(function(){
+      ending = false; setEndBtn(false);
+      toast('结算失败，请重试');
+    });
+  }
+
+  /* ---------- 后端订单字段回填（无接口时保留演示用默认值） ---------- */
+  const DEMO_ORDER = { orderNo:'OMO202611120831', route:'图书馆广场 · 环线', phone:'138****1234', seats:2 };
+  function applyTripFields(t){
+    const set = (id, v) => { const el = $(id); if(el && v!=null) el.textContent = v; };
+    if(!t){
+      // 接口模式但暂无行程：显示 —，不摆假订单号；本地演示模式保留原来的示例数据
+      if(apiOn){
+        set('briefOrderNo','—'); set('briefRoute','—'); set('briefPhone','—'); set('briefSeats','—'); set('briefEst','—');
+        set('orderNoVal','—'); set('orderRouteVal','—'); set('orderPhoneVal','—'); set('settleRouteName','—');
+      } else {
+        set('briefOrderNo', DEMO_ORDER.orderNo); set('briefRoute', DEMO_ORDER.route);
+        set('briefPhone', DEMO_ORDER.phone); set('briefSeats', DEMO_ORDER.seats+' 人');
+        set('orderNoVal', DEMO_ORDER.orderNo); set('orderRouteVal', DEMO_ORDER.route);
+        set('orderPhoneVal', DEMO_ORDER.phone); set('settleRouteName', DEMO_ORDER.route);
+      }
+      return;
+    }
+    const p = t.passenger || {};
+    set('briefOrderNo', t.orderNo || t.tripId || '—');
+    set('briefRoute', t.routeName || '—');
+    set('briefPhone', p.phoneMasked || '—');
+    set('briefSeats', (p.seats!=null ? p.seats : '—') + (p.seats!=null ? ' 人' : ''));
+    if(t.estimatedFare!=null) set('briefEst', '约 ¥' + fmt(Number(t.estimatedFare)));
+    set('orderNoVal', t.orderNo || t.tripId || '—');
+    set('orderRouteVal', t.routeName || '—');
+    set('orderPhoneVal', p.phoneMasked || '—');
+    set('settleRouteName', t.routeName || '—');
+    const rule = fareRule();
+    const ruleHtml = '费用规则：时间费 <strong>'+trimNum(rule.timePerMin)+' 元/分钟</strong>；里程费起步 <strong>'+trimNum(rule.baseFare)+' 元</strong>含 <strong>'+trimNum(rule.baseKm)+'km</strong>，超出部分 <strong>'+trimNum(rule.perKm)+' 元/km</strong>';
+    const br = $('briefRule'); if(br) br.innerHTML = ruleHtml;
   }
 
   /* ---------- 订单 / 费用页：三态（行程中 / 已结束 / 无行程） ---------- */
   function renderSettle(){
     const done = state.ended, live = state.running && !state.ended;
-    const f = calcFare(state.distance, state.seconds);
+    const f = currentFare();
+    const rule = fareRule();
+    const dispDist = (state.settle && state.settle.distanceM!=null) ? Number(state.settle.distanceM)/1000
+      : ((state.bill && state.bill.distanceM!=null) ? Number(state.bill.distanceM)/1000 : state.distance);
+    const dispSec = (state.settle && state.settle.durationS!=null) ? Number(state.settle.durationS)
+      : ((state.bill && state.bill.durationS!=null) ? Number(state.bill.durationS) : state.seconds);
 
     $('feeMin').textContent  = f.mins;
     $('feeTime').textContent = '¥'+fmt(f.timeFee);
     $('feeDist').textContent = '¥'+fmt(f.distFee);
     $('feeTotal').textContent= '¥'+fmt(f.total);
-    $('feeBack').textContent = '¥'+fmt(Math.max(0,PREPAID-f.total));
-    $('prepaidVal').textContent = '¥'+fmt(PREPAID);
+    $('feeBack').textContent = '¥'+fmt(Math.max(0, f.refund));
+    $('prepaidVal').textContent = '¥'+fmt(f.prepaid);
+    $('feeTimeRate').textContent = trimNum(rule.timePerMin);
+    $('feeBaseFare').textContent = trimNum(rule.baseFare);
+    $('feeBaseKm').textContent   = trimNum(rule.baseKm);
+    $('feePerKm').textContent    = trimNum(rule.perKm);
+    $('ruleTimePerMin').textContent = trimNum(rule.timePerMin);
+    $('ruleBaseFare').textContent   = trimNum(rule.baseFare);
+    $('ruleBaseKm').textContent     = trimNum(rule.baseKm);
+    $('rulePerKm').textContent      = trimNum(rule.perKm);
     const tp = f.total>0 ? Math.round(f.timeFee/f.total*100) : 0;
     $('feeTimePct').textContent = tp+'%';
     $('feeDistPct').textContent = (100-tp)+'%';
     $('feeTimeBar').style.width = tp+'%';
     $('feeDistBar').style.width = (100-tp)+'%';
-    $('sumMile').textContent = fmt(state.distance)+'km';
-    $('sumTime').textContent = fmtTime(state.seconds);
-    $('liveMile').textContent= fmt(state.distance)+' km';
-    $('liveTime').textContent= fmtTime(state.seconds);
+    $('sumMile').textContent = fmt(dispDist)+'km';
+    $('sumTime').textContent = fmtTime(dispSec);
+    $('liveMile').textContent= fmt(dispDist)+' km';
+    $('liveTime').textContent= fmtTime(dispSec);
 
     $('settleTitle').textContent     = done?'到达结算':(live?'行程费用':'订单费用');
     $('settleEyebrow').textContent   = done?'ARRIVAL & SETTLEMENT':'TRIP & BILLING';
@@ -823,7 +944,10 @@ const App = (() => {
     $('endTripBtn').style.display    = live?'':'none';
     $('settleBillNote').style.display= done?'none':'';
     $('settleBillNote').textContent  = live
-      ? '费用按时间与里程实时累加，结束行程后统一结算；当前数字为预估值。'
+      ? (f.source==='bill'
+          ? '费用以后端账单为准（每 5 秒同步）；结束行程后统一结算。'
+          : (apiOn && state.trip ? '后端账单暂不可用，当前按本地规则预估；结束行程后以后端结算单为准。'
+                   : '费用按时间与里程实时累加，结束行程后统一结算；当前数字为预估值。'))
       : '当前没有进行中的行程。';
   }
 
@@ -999,6 +1123,123 @@ const App = (() => {
     render();
   },1000);
 
+  /* ---------- 订单/计费后端接口（有配置才启用；没有配置时页面完全保持本地流程） ----------
+     配置来源（优先级从高到低）：
+       1) URL 参数 ?api=http://host:8080&token=设备令牌&vehicle=OMO_0008（本机调试/联调）
+       2) 主 APK：OmoNative.getConfig()（值来自 android/local.properties 的 omo.api.*）
+       3) Gecko 探针包：同源 /api-config → 经本机 /api-proxy 转发
+     行为：每 5 秒 GET /api/trip/current；running/parked 停行程页并同步 /bill；
+           settling/closed 自动切结算页；none 且此前是后端行程则回迎宾页。 */
+  let tripApi = null, apiOn = false, polling = false, apiLastError = '';
+  let screenIpWarned = false;
+  /* 车端固定把 UDP 50050 发往 192.168.1.100；本机不是这个地址就一包都收不到，启动时提示一次 */
+  function checkScreenIp(){
+    if(screenIpWarned) return;
+    const rc = window.OmoRuntimeConfig || {};
+    const ip = rc.screenIp || '';
+    if(!ip) return;
+    screenIpWarned = true;
+    if(ip !== '192.168.1.100'){
+      setTimeout(function(){
+        toast('本机 IP '+ip+'，车端固定发往 192.168.1.100；若收不到位姿请把屏幕地址固定为 192.168.1.100');
+      }, 1500);
+    }
+  }
+  function initTripApi(){
+    if(!window.OmoTrip) return;
+    window.OmoTrip.fromEnvironment(params).then(function(client){
+      tripApi = client;
+      apiOn = !!(client && client.configured);
+      checkScreenIp();
+      if(!apiOn) return;
+      applyTripFields(null);
+      pollTrip();
+      setInterval(pollTrip, 5000);
+    }).catch(function(){});
+  }
+
+  function pollTrip(){
+    if(!apiOn || !tripApi || polling) return;
+    polling = true;
+    Promise.resolve().then(function(){ return tripApi.current(); }).then(function(r){
+      if(!r.ok){
+        // 轮询失败不改页面状态：网络抖动时保留现有行程页，避免误切回迎宾页
+        apiLastError = r.error || 'ERROR';
+        return;
+      }
+      apiLastError = '';
+      applyTripStatus(r.data || {});
+    }).catch(function(e){
+      apiLastError = (e && e.message) || 'ERROR';
+    }).then(function(){ polling = false; });
+  }
+
+  function applyTripStatus(t){
+    const st = String(t.status || 'none');
+    if(st === 'none' || !t.tripId){
+      // 只有「之前确实是一段后端行程」才回迎宾页；屏幕上手动开始的本地行程不动
+      if(state.trip){
+        state.trip = null; state.bill = null; state.settle = null;
+        if(state.running || state.ended || state.view === 'settle') goWelcome();
+      }
+      return;
+    }
+    const isNew = !state.trip || state.trip.tripId !== t.tripId;
+    if(isNew){
+      state.trip = t; state.bill = null; state.settle = null;
+      state.distance = 0; state.seconds = 0; state.odomBase = null; state.rating = 0;
+    } else {
+      state.trip = Object.assign({}, state.trip, t);
+    }
+    applyTripFields(state.trip);
+
+    if(st === 'running' || st === 'parked'){
+      const wasEnded = state.ended;
+      state.running = true; state.ended = false;
+      state.parking = (st === 'parked');
+      if(isNew || wasEnded || state.view === 'welcome'){
+        state.settle = null;
+        $('dock').classList.remove('hidden');
+        $('tbPhase').textContent = st === 'parked' ? '临时停车' : '行程中';
+        if(state.view === 'welcome') show('dashboard');
+      }
+      // 同步后端账单（失败就继续用本地预估，页面不报错）
+      tripApi.bill(t.tripId).then(function(r){
+        if(r.ok && r.data && state.trip && state.trip.tripId === t.tripId && !state.ended){
+          state.bill = r.data;
+          if(r.data.distanceM!=null) state.distance = Number(r.data.distanceM)/1000;
+          if(r.data.durationS!=null) state.seconds = Number(r.data.durationS);
+          if(state.view === 'settle') renderSettle();
+          render();
+        }
+      }).catch(function(){});
+      return;
+    }
+
+    if(st === 'settling' || st === 'closed'){
+      // 小程序或系统结束了行程：屏幕必须自动切到结算页
+      const justEnded = !state.ended || state.running;
+      state.running = false; state.ended = true;
+      if(justEnded){
+        $('tbPhase').textContent = '到达结算';
+        show('settle');
+      }
+      // 用后端账单渲染（closed 且本地没有 end 返回体时，refund 按预付-合计本地补算）
+      tripApi.bill(t.tripId).then(function(r){
+        if(r.ok && r.data && state.trip && state.trip.tripId === t.tripId){
+          if(!state.settle){
+            state.bill = r.data;
+            if(r.data.distanceM!=null) state.distance = Number(r.data.distanceM)/1000;
+            if(r.data.durationS!=null) state.seconds = Number(r.data.durationS);
+          }
+          if(state.view === 'settle') renderSettle();
+          render();
+        }
+      }).catch(function(){});
+      renderSettle();
+    }
+  }
+
   /* ---------- 3D 跟随视角导航（Canvas 2D，数据来自 omo-data.js） ---------- */
   let navView=null, navArrowSig='';
   const NAV_ARROW={
@@ -1130,7 +1371,7 @@ const App = (() => {
 
     $('mileVal').textContent = fmt(state.distance);
     $('timeVal').textContent = fmtTime(state.seconds);
-    $('fareVal').textContent = fmt(calcFare(state.distance,state.seconds).total);
+    $('fareVal').textContent = fmt(currentFare().total);
 
     const remain = routeRemain(s);
 
@@ -1246,6 +1487,8 @@ const App = (() => {
 
   data.on(render);
   initNavMap();
+  applyTripFields(null);
+  initTripApi();
   // 页面脚本就绪，通知车机原生可以开始推 UDP 报文
   if (NATIVE && NATIVE.pageReady) { try { NATIVE.pageReady(); } catch (e) {} }
   show('welcome');
