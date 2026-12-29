@@ -1,4 +1,8 @@
 # 变更记录
+## 1.0.6-board1 — 2026-12-29
+- 页面视觉改版为「Spatial Cockpit · 昼间强光通透空间座舱」：玻璃拟态卡片、冷色通透底色、橙色强调、统一 HUD 与底部悬浮 Dock；3D 导航、订单/计费、迎宾与媒体等交互逻辑全部保留。
+- 重建主包（1.0.6-board1 / versionCode 7，6.7 MB）与 GeckoView 探针包（0.5-gecko / versionCode 5，96 MB），包内 `assets/index.html` 与源文件哈希一致，演示地图与费用页无 JS 报错。
+
 ## 1.0.5-board1 — 2026-12-28
 - 新增 `assets/js/omo-trip.js`：订单/计费接口客户端，按契约实现 `GET /api/trip/current`、`GET /api/trip/{id}/bill`、`POST /api/trip/{id}/end`（幂等）、`POST /api/trip/verify`；统一返回 `{ok,status,data,error}`，网络错误/超时也 resolve，由页面降级。
 - 三种传输：浏览器 `fetch`（`?api=&token=` 调试）；主 APK 原生桥 `OmoNative.httpJson`（页面跑在 `https://appassets.androidplatform.net`，直连 http 会被 `MIXED_CONTENT_NEVER_ALLOW` 拦，且绕开 CORS）；Gecko 探针包本机 `/api-proxy`。

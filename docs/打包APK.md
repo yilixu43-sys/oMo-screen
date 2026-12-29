@@ -87,10 +87,10 @@ unzip -p app-debug.apk assets/assets/js/omo-trip.js | grep -c fromEnvironment  #
 - 第一条返回 **4**、第二条返回 **2**、第三条返回 **1** → 是新页面、新 3D 场景、新订单接口
 - 返回 **0** → 打进去的是旧页面/旧资源，检查是不是漏了 `assets` 拷贝任务
 
-也可以直接比对大小（2026-12-28，1.0.5-board1）：
+也可以直接比对大小（2026-12-29，1.0.6-board1）：
 
 ```bash
-unzip -p app-debug.apk assets/index.html | wc -c        # 应为 96247
+unzip -p app-debug.apk assets/index.html | wc -c        # 应为 94253
 unzip -p app-debug.apk assets/assets/js/nav3d.js | wc -c # 应为 48934
 unzip -p app-debug.apk assets/assets/js/omo-trip.js | wc -c # 应为 9645
 ls -la D:/dev/my-website/车机屏原型.html                # 两边应一致
@@ -118,8 +118,8 @@ adb shell am start -n com.omo.passenger/.MainActivity
 `android/app/build.gradle.kts`：
 
 ```kotlin
-versionCode = 6
-versionName = "1.0.5-board1"
+versionCode = 7
+versionName = "1.0.6-board1"
 ```
 
 现场经常要区分"装的是哪一版"，建议每次给外部发版就 +1：

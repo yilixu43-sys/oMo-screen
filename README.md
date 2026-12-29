@@ -47,8 +47,8 @@ node tools/test-omo-trip.mjs             # 订单接口客户端自检（22 项�
 
 两个模块共用仓库根目录的页面与 `assets/`，`android/local.properties`（已忽略）注入 MQTT 参数：
 
-- `:app` 主包 `com.omo.passenger`，系统 WebView，6.7 MB（1.0.5-board1 / versionCode 6）
-- `:gecko-probe` 探针包 `com.omo.passenger.gecko`，自带 GeckoView 145，供系统 WebView 损坏（缺 `libmonochrome_64.so`）的屏幕使用，约 96 MB（0.4-gecko / versionCode 4）；应用内 `LocalFeedServer` 提供静态资源 + `/stream` SSE + `/path` 代理 + `/api-config` 与 `/api-proxy`（订单接口代理）
+- `:app` 主包 `com.omo.passenger`，系统 WebView，6.7 MB（1.0.6-board1 / versionCode 7）
+- `:gecko-probe` 探针包 `com.omo.passenger.gecko`，自带 GeckoView 145，供系统 WebView 损坏（缺 `libmonochrome_64.so`）的屏幕使用，约 96 MB（0.5-gecko / versionCode 5）；应用内 `LocalFeedServer` 提供静态资源 + `/stream` SSE + `/path` 代理 + `/api-config` 与 `/api-proxy`（订单接口代理）
 
 `android/local.properties` 里的 `omo.api.base` / `omo.api.token` 留空表示不接订单后端（页面走本地流程）；填好服务器地址（如 `http://106.52.77.123:8080`）与设备令牌后重建，APK 即自动启用订单接口。
 

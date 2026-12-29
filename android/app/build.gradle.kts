@@ -30,8 +30,8 @@ android {
         applicationId = "com.omo.passenger"
         minSdk = 26
         targetSdk = 37
-        versionCode = 6
-        versionName = "1.0.5-board1"
+        versionCode = 7
+        versionName = "1.0.6-board1"
 
         // 空值表示未配置，原生不会去连 MQTT，页面照常显示"未连接"
         buildConfigField("String", "MQTT_HOST", quoted(localProp("omo.mqtt.host")))
