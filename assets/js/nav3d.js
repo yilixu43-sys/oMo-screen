@@ -438,9 +438,6 @@
       var g2 = ctx.createLinearGradient(0, hz, 0, H);
       g2.addColorStop(0, '#eef2ec'); g2.addColorStop(0.14, '#dfe8dc'); g2.addColorStop(0.55, '#c6d5c5'); g2.addColorStop(1, '#aebfae');
       ctx.fillStyle = g2; ctx.fillRect(0, hz, W, H - hz);
-      var hzG = ctx.createLinearGradient(0, hz - 6, 0, hz + 46);
-      hzG.addColorStop(0, 'rgba(238,244,246,.9)'); hzG.addColorStop(1, 'rgba(238,244,246,0)');
-      ctx.fillStyle = hzG; ctx.fillRect(0, hz - 6, W, 52);
     }
 
     function drawWater() {
@@ -973,14 +970,6 @@
       }
     }
 
-    function drawFog(hz) {
-      var y0 = Math.max(0, hz - 8), y1 = Math.min(H, hz + 74);
-      if (y1 <= y0) return;
-      var g = ctx.createLinearGradient(0, y0, 0, y1);
-      g.addColorStop(0, 'rgba(233,241,245,.62)'); g.addColorStop(0.5, 'rgba(230,239,240,.22)'); g.addColorStop(1, 'rgba(230,239,240,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, y0, W, y1 - y0);
-    }
-
     function draw() {
       if (!geo.n || !W || !H) return;
       var anchor, cx, cy, cyaw;
@@ -999,7 +988,7 @@
       drawWater();
       drawRoad(anchor);
       drawObjects(cx, cy);
-      drawFog(hz);
+      // 不再叠加横贯画面的地平线白雾带：实机效果是一条突兀的白杠
       if (curPose) drawOwnCar(curPose.x, curPose.y, curPose.yaw);
     }
 

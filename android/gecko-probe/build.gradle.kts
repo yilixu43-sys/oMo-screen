@@ -31,8 +31,8 @@ android {
         applicationId = "com.omo.passenger.gecko"
         minSdk = 26
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.5-gecko"
+        versionCode = 6
+        versionName = "0.6-gecko"
 
         buildConfigField("String", "MQTT_HOST", quoted(localProp("omo.mqtt.host")))
         buildConfigField("int", "MQTT_PORT", localProp("omo.mqtt.port", "1883").toIntOrNull()?.toString() ?: "1883")
@@ -87,7 +87,9 @@ val prepareGeckoAssets by tasks.registering {
             .replace("https://aka.doubaocdn.com/s/7q93oYcqNa", "assets/car.png")
         html = html.replace(Regex("@font-face\\s*\\{[^}]*}", RegexOption.DOT_MATCHES_ALL), "")
         dest.resolve("index.html").writeText(html, Charsets.UTF_8)
-        images.copyRecursively(dest.resolve("assets"), overwrite = true)
+        val assetsDest = dest.resolve("assets")
+        assetsDest.deleteRecursively()
+        images.copyRecursively(assetsDest, overwrite = true)
     }
 }
 android.sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/probeAssets").get().asFile)

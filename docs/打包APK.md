@@ -79,24 +79,26 @@ omo.api.token=<后端下发的设备令牌>
 
 ```bash
 cd D:/dev/my-website/android/app/build/outputs/apk/debug
-unzip -p app-debug.apk assets/index.html | grep -c renderSettle        # 应为 4
-unzip -p app-debug.apk assets/assets/js/nav3d.js | grep -c makeTreeSprite  # 应为 2（3D 场景新代码）
-unzip -p app-debug.apk assets/assets/js/omo-trip.js | grep -c fromEnvironment  # 应为 1（订单接口客户端）
+unzip -p app-debug.apk assets/index.html | grep -c 音响                     # 应为 1（新明亮大字版界面）
+unzip -p app-debug.apk assets/assets/js/nav3d.js | grep -c makeTreeSprite   # 应为 2（3D 场景新代码）
+unzip -p app-debug.apk assets/assets/js/nav3d.js | grep -c drawFog          # 应为 0（白雾带已移除）
+unzip -p app-debug.apk assets/assets/js/omo-trip.js | grep -c fromEnvironment # 应为 3（订单接口客户端）
 ```
 
-- 第一条返回 **4**、第二条返回 **2**、第三条返回 **1** → 是新页面、新 3D 场景、新订单接口
-- 返回 **0** → 打进去的是旧页面/旧资源，检查是不是漏了 `assets` 拷贝任务
+- 依次返回 **1 / 2 / 0 / 3** → 是新页面、新 3D 场景（白雾带已移除）、订单接口都在
 
-也可以直接比对大小（2026-12-29，1.0.6-board1）：
+也可以直接比对大小与哈希（2026-12-31，1.0.7-board1）：
 
 ```bash
-unzip -p app-debug.apk assets/index.html | wc -c        # 应为 94253
-unzip -p app-debug.apk assets/assets/js/nav3d.js | wc -c # 应为 48934
-unzip -p app-debug.apk assets/assets/js/omo-trip.js | wc -c # 应为 9645
-ls -la D:/dev/my-website/车机屏原型.html                # 两边应一致
-ls -la D:/dev/my-website/assets/js/nav3d.js             # 两边应一致
-ls -la D:/dev/my-website/assets/js/omo-trip.js          # 两边应一致
+unzip -p app-debug.apk assets/index.html | wc -c            # 应为 39055
+unzip -p app-debug.apk assets/assets/js/nav3d.js | wc -c     # 应为 48404
+unzip -p app-debug.apk assets/assets/js/omo-trip.js | wc -c  # 应为 9645
+unzip -p app-debug.apk assets/index.html | sha256sum          # 应与 车机屏原型.html 一致
+ls -la D:/dev/my-website/车机屏原型.html                      # 两边应一致
+ls -la D:/dev/my-website/assets/js/nav3d.js                  # 两边应一致
 ```
+
+> `preparePassengerAssets` / `prepareGeckoAssets` 会先清空生成目录再复制根目录 `assets/`，删掉的资源不会残留在 APK 里。
 
 ---
 

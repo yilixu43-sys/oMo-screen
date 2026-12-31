@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鸥眸接驳车 · 屏幕端界面（明亮大字版）</title>
+<style>
+/* ============================================================
+   鸥眸接驳 / 明亮大字导览版
+   面向老年乘客：全中文、无英文小字、大字号、高对比、大色块
+   底色为真实场景图片，不是纯色；保留 3D 场景的蓝色车道提醒
+   ============================================================ */
+:root{
+  --blue:#2F8CFF; --blue-deep:#1557B8; --blue-soft:#E8F3FF; --blue-line:#CBE3FF;
+  --ink:#17395B; --ink2:#5B7B99; --paper:#FFFFFF; --wash:#F4F9FF;
+  --orange:#FF7A2F; --orange-soft:#FFF1E7;
+  --green:#12A45C; --green-soft:#E7F8EE;
+  --red:#E33D3D; --red-soft:#FFEDED;
+  --font:"Microsoft YaHei","PingFang SC","Source Han Sans SC","Noto Sans SC","Heiti SC",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font);color:var(--ink);
+  background:url("../assets/ui-bg-campus.jpg") center center / cover no-repeat #EAF4FF}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* 全屏统一浅白罩：屏幕比例与设计基准不同时，两侧留白也是同一张背景图 */
+.global-wash{position:fixed;inset:0;z-index:0;background:rgba(255,255,255,.50);pointer-events:none}
+/* 1920×1200 为设计基准；--k 由脚本按真实屏幕尺寸计算，整体等比缩放并居中 */
+#frame{position:absolute;left:50%;top:50%;width:1920px;height:1200px;z-index:1;
+  transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center center;overflow:hidden}
+/* 3D 视窗：明亮场景 + 蓝色车道引导带 */
+#view{position:absolute;left:0;top:96px;width:1920px;height:976px;z-index:2;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view-wash{position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.42) 0,rgba(255,255,255,0) 18%,rgba(255,255,255,0) 76%,rgba(255,255,255,.30) 100%)}
+
+/* ---------- 通用卡片 ---------- */
+.card{background:var(--paper);border:3px solid var(--blue-line);border-radius:30px;
+  box-shadow:0 14px 34px rgba(21,87,184,.15);overflow:hidden}
+.card-hd{display:flex;align-items:center;gap:14px;padding:20px 26px 0}
+.card-hd .ic{width:44px;height:44px;border-radius:14px;background:var(--blue-soft);
+  display:flex;align-items:center;justify-content:center;flex:none;color:var(--blue-deep)}
+.card-hd .ic svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.card-hd .tx{font-size:34px;font-weight:800;letter-spacing:.02em}
+.card-bd{padding:10px 26px 24px}
+.big{font-size:100px;font-weight:800;line-height:1.02;letter-spacing:-.03em}
+.big small{font-size:32px;font-weight:700;letter-spacing:0;margin-left:10px;color:var(--ink2)}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;font-size:28px}
+.row+.row{border-top:2px dashed var(--blue-line)}
+.row .k{color:var(--ink2);font-weight:600}
+.row .v{font-weight:800}
+.pill{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:10px 22px;
+  font-size:28px;font-weight:800}
+.pill.g{background:var(--green-soft);color:var(--green)}
+.pill.b{background:var(--blue-soft);color:var(--blue-deep)}
+.pill.o{background:var(--orange-soft);color:var(--orange)}
+.pill.r{background:var(--red-soft);color:var(--red)}
+.dot{width:16px;height:16px;border-radius:50%;background:currentColor;display:inline-block;flex:none}
+
+/* ---------- 顶栏（白底，不用深色） ---------- */
+.topbar{position:absolute;left:0;top:0;width:100%;height:96px;z-index:20;
+  background:rgba(255,255,255,.96);border-bottom:4px solid var(--blue-line);
+  display:flex;align-items:center;padding:0 40px;gap:26px}
+.brand{display:flex;align-items:center;gap:16px}
+.brand-mark{width:64px;height:64px;border-radius:20px;background:var(--blue);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;letter-spacing:-.04em}
+.brand-name{font-size:40px;font-weight:800;letter-spacing:.02em}
+.brand-sub{font-size:28px;font-weight:600;color:var(--ink2);border-left:3px solid var(--blue-line);padding-left:20px;margin-left:6px}
+.tb-flex{flex:1}
+.tb-state{display:flex;align-items:center;gap:14px;font-size:32px;font-weight:800}
+.tb-state .dot{width:20px;height:20px}
+.tb-clock{font-size:48px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.tb-date{font-size:26px;font-weight:600;color:var(--ink2);text-align:right;margin-top:3px}
+
+/* ---------- 中央转向大卡（蓝底白字，最醒目） ---------- */
+.guide{position:absolute;left:50%;top:132px;transform:translateX(-50%);z-index:12;
+  width:720px;background:var(--blue);border:5px solid #fff;border-radius:36px;
+  box-shadow:0 18px 40px rgba(21,87,184,.34);color:#fff;
+  display:block;padding:20px 34px 24px}
+.guide .gicon{width:120px;height:120px;border-radius:28px;background:rgba(255,255,255,.20);
+  display:flex;align-items:center;justify-content:center;flex:none}
+.guide .gicon svg{width:78px;height:78px;stroke:#fff;fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.guide .gtxt{flex:1}
+.guide .gact{font-size:62px;font-weight:800;letter-spacing:.04em;line-height:1.1}
+.guide .gdist{font-size:34px;font-weight:700;color:rgba(255,255,255,.92);margin-top:8px}
+.guide .gdist b{font-size:48px;font-weight:800}
+
+/* ---------- 左右信息列 ---------- */
+#leftCol{position:absolute;left:40px;top:132px;width:390px;z-index:11;display:flex;flex-direction:column;gap:20px}
+#rightCol{position:absolute;right:40px;top:132px;width:390px;z-index:11;display:flex;flex-direction:column;gap:20px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-grid>div{background:var(--wash);border:2px solid var(--blue-line);border-radius:20px;padding:14px 16px}
+.stat-grid .k{font-size:28px;color:var(--ink2);font-weight:600;margin-bottom:6px}
+.stat-grid .v{font-size:44px;font-weight:800;line-height:1}
+.stat-grid .v small{font-size:26px;color:var(--ink2);margin-left:4px}
+.bar{height:24px;border-radius:999px;background:var(--blue-soft);overflow:hidden;border:2px solid var(--blue-line)}
+.bar i{display:block;height:100%;background:var(--green);border-radius:999px}
+.bar-note{font-size:28px;font-weight:700;color:var(--ink2);margin-top:10px}
+.fare-big{font-size:82px;font-weight:800;color:var(--orange);line-height:1.05;letter-spacing:-.03em}
+.fare-note{font-size:28px;font-weight:600;color:var(--ink2);margin-top:8px}
+.place{font-size:52px;font-weight:800;line-height:1.2;margin-top:6px}
+.place-note{font-size:30px;font-weight:700;color:var(--blue-deep);margin-top:12px}
+.safety-line{display:flex;align-items:center;justify-content:space-between;font-size:28px;font-weight:700;padding:12px 0}
+.safety-line+.safety-line{border-top:2px dashed var(--blue-line)}
+
+/* ---------- 底部大字操作条 ---------- */
+.actionbar{position:absolute;left:0;bottom:0;width:100%;height:128px;z-index:20;
+  background:rgba(255,255,255,.97);border-top:4px solid var(--blue-line);
+  display:flex;align-items:center;gap:18px;padding:0 40px}
+.btn{height:88px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:16px;
+  font-size:36px;font-weight:800;border:3px solid transparent}
+.btn svg{width:36px;height:36px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.btn.primary{background:var(--orange);color:#fff;flex:1;box-shadow:0 10px 22px rgba(255,122,47,.30)}
+.btn.danger{background:var(--red-soft);color:var(--red);border-color:#FFC9C9;width:270px}
+.btn.ghost{background:var(--blue-soft);color:var(--blue-deep);border-color:var(--blue-line);width:220px}
+.tab{height:88px;min-width:190px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  font-size:28px;font-weight:800;color:var(--ink2);background:var(--wash);border:3px solid transparent}
+.tab svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{background:var(--blue);color:#fff;border-color:var(--blue-deep)}
+
+/* ---------- 全屏页（迎宾 / 结算）：图片背景 + 白色大卡 ---------- */
+.screen{position:absolute;inset:0;z-index:30;display:none;
+  background:url("../assets/ui-bg-campus.jpg") center center / cover no-repeat #EAF4FF}
+.screen.on{display:block}
+.screen::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.50)}
+.screen-inner{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:40px;padding:112px 70px 70px}
+.hero{background:#fff;border:5px solid var(--blue-line);border-radius:44px;
+  box-shadow:0 26px 60px rgba(21,87,184,.22);padding:60px 64px}
+.hero-title{font-size:72px;font-weight:800;line-height:1.2;letter-spacing:.02em}
+.hero-sub{font-size:38px;font-weight:700;color:var(--ink2);margin-top:20px}
+.hero-pill{margin-top:36px;font-size:36px;padding:16px 32px}
+.hero-btns{display:flex;gap:20px;margin-top:48px}
+.hero-btns .btn{height:104px;font-size:38px}
+.hero-btns .btn.primary{min-width:420px}
+.hero-photo{width:560px;height:560px;border-radius:44px;border:5px solid #fff;
+  box-shadow:0 26px 60px rgba(21,87,184,.22);overflow:hidden;background:#fff;
+  display:flex;align-items:center;justify-content:center}
+.hero-photo img{width:100%;height:100%;object-fit:contain}
+.kv{display:flex;justify-content:space-between;align-items:baseline;font-size:36px;padding:18px 0}
+.kv+.kv{border-top:3px dashed var(--blue-line)}
+.kv .k{color:var(--ink2);font-weight:600}
+.kv .v{font-weight:800}
+.money{font-size:110px;font-weight:800;color:var(--orange);line-height:1;letter-spacing:-.03em}
+.money small{font-size:44px;margin-left:8px}
+.refund{background:var(--green-soft);border:4px solid var(--green);border-radius:30px;
+  padding:26px 34px;display:flex;align-items:center;justify-content:space-between;margin-top:26px}
+.refund .k{font-size:36px;font-weight:800;color:var(--green)}
+.refund .v{font-size:72px;font-weight:800;color:var(--green);line-height:1}
+.screen-tip{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:31;
+  font-size:28px;font-weight:700;color:var(--ink2);background:rgba(255,255,255,.92);
+  border-radius:999px;padding:10px 28px;border:2px solid var(--blue-line)}
+
+/* ---------- 无英文标签的装饰 ---------- */
+.flag{display:inline-flex;align-items:center;gap:10px;background:var(--blue-soft);color:var(--blue-deep);
+  border-radius:14px;padding:8px 18px;font-size:28px;font-weight:800}
+
+/* ---------- 流程步骤（上车 → 行程中 → 结算，不允许随意跳转） ---------- */
+.guide-steps{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:18px}
+.gstep{display:inline-flex;align-items:center;gap:9px;font-size:24px;font-weight:800;
+  color:rgba(255,255,255,.72);border:2px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 18px}
+.gstep b{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.28);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:20px}
+.gstep.on{background:#fff;color:var(--blue-deep);border-color:#fff}
+.gstep.on b{background:var(--blue);color:#fff}
+.gstep.done{background:rgba(255,255,255,.24);color:#fff;border-color:rgba(255,255,255,.7)}
+.gstep.done b{background:var(--green);color:#fff}
+.gsep{font-size:26px;font-weight:800;color:rgba(255,255,255,.7)}
+.guide-main{display:flex;align-items:center;gap:30px}
+.tab.off{opacity:.42}
+/* 全屏页顶部的同款步骤条（白底版） */
+.screen-steps{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:3;
+  display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.96);
+  border:3px solid var(--blue-line);border-radius:999px;padding:10px 24px;
+  box-shadow:0 10px 24px rgba(21,87,184,.14)}
+.screen-steps .gstep{color:var(--ink2);border-color:var(--blue-line);background:var(--wash)}
+.screen-steps .gstep b{background:var(--blue-line);color:#fff}
+.screen-steps .gstep.on{background:var(--blue);border-color:var(--blue-deep);color:#fff}
+.screen-steps .gstep.on b{background:#fff;color:var(--blue-deep)}
+.screen-steps .gstep.done{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.screen-steps .gstep.done b{background:var(--green);color:#fff}
+.screen-steps .gsep{color:var(--blue-line)}
+
+/* ---------- 确认弹窗 / 轻提示 ---------- */
+.mask{position:absolute;inset:0;z-index:50;background:rgba(23,57,91,.42);display:none;align-items:center;justify-content:center}
+.mask.on{display:flex}
+.dialog{width:780px;background:#fff;border:5px solid var(--blue-line);border-radius:40px;padding:48px 54px;
+  box-shadow:0 30px 70px rgba(21,87,184,.35)}
+.dialog h3{font-size:52px;font-weight:800;line-height:1.25}
+.dialog p{font-size:30px;font-weight:600;color:var(--ink2);margin-top:18px;line-height:1.5}
+.dialog .btns{display:flex;gap:20px;margin-top:40px}
+.dialog .btns .btn{height:96px;font-size:34px;flex:1}
+.toast{position:absolute;left:50%;bottom:160px;transform:translateX(-50%);z-index:55;
+  background:var(--ink);color:#fff;font-size:30px;font-weight:800;border-radius:999px;padding:18px 40px;
+  box-shadow:0 12px 30px rgba(0,0,0,.22);opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+
+/* ---------- 常用功能面板（暂时停车 / 连接蓝牙 / 播放讲解） ---------- */
+.func-list{display:flex;flex-direction:column;gap:16px;margin-top:32px}
+.func-btn{display:flex;align-items:center;gap:22px;width:100%;height:132px;background:var(--wash);
+  border:3px solid var(--blue-line);border-radius:26px;padding:0 26px;text-align:left}
+.func-btn:active{transform:scale(.99)}
+.func-ic{width:80px;height:80px;border-radius:22px;background:var(--blue-soft);color:var(--blue-deep);
+  display:flex;align-items:center;justify-content:center;flex:none}
+.func-ic svg{width:46px;height:46px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.func-tx{flex:1;display:flex;flex-direction:column;gap:6px}
+.func-tx b{font-size:38px;font-weight:800}
+.func-tx small{font-size:26px;font-weight:600;color:var(--ink2)}
+.func-state{font-size:28px;font-weight:800;color:var(--ink2);background:#fff;
+  border:3px solid var(--blue-line);border-radius:999px;padding:10px 24px;flex:none}
+.func-btn.on{background:var(--green-soft);border-color:var(--green)}
+.func-btn.on .func-ic{background:var(--green);color:#fff}
+.func-btn.on .func-state{color:var(--green);border-color:var(--green)}
+</style>
+</head>
+<body>
+<div class="global-wash"></div>
+<div id="frame">
+  <!-- 3D 导航场景：明亮画面，蓝色车道提醒 + 白色前进箭头 -->
+  <div id="view"><canvas id="cv" aria-label="车前方道路与蓝色车道提醒"></canvas></div>
+  <div class="view-wash"></div>
+
+  <!-- 顶栏 -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">鸥眸</div>
+      <div class="brand-name">校园接驳车</div>
+      <div class="brand-sub">湖南大学 · 校园环线</div>
+      <div style="font-size:26px;font-weight:700;color:var(--ink2);border-left:3px solid var(--blue-line);padding-left:20px">车辆编号 AB101</div>
+    </div>
+    <div class="tb-flex"></div>
+    <div class="tb-state" id="tbState" style="color:var(--green)"><span class="dot"></span>自动驾驶中</div>
+    <div style="width:3px;height:44px;background:var(--blue-line)"></div>
+    <div><div class="tb-clock num" id="clock">09:41</div><div class="tb-date" id="clockDate">12月31日 星期四</div></div>
+  </div>
+
+  <!-- 中央蓝色转向大卡：内含流程步骤，只按状态机前进 -->
+  <div class="guide" id="guide">
+    <div class="guide-steps" id="steps">
+      <span class="gstep" data-step="welcome"><b>1</b>上车</span>
+      <span class="gsep">›</span>
+      <span class="gstep" data-step="riding"><b>2</b>行程中</span>
+      <span class="gsep">›</span>
+      <span class="gstep" data-step="settle"><b>3</b>结算</span>
+    </div>
+    <div class="guide-main">
+      <div class="gicon" id="gicon">
+        <svg viewBox="0 0 48 48"><path d="M24 42V10M24 10 9 25M24 10l15 15"/></svg>
+      </div>
+      <div class="gtxt">
+        <div class="gact" id="gact">继续前行</div>
+        <div class="gdist">距离终点还有 <b class="num" id="gdist">89</b> 米</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 左列：车况 -->
+  <div id="leftCol">
+    <div class="card">
+      <div class="card-hd">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17h18M5 17V9l2-4h10l2 4v8"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg></div>
+        <div class="tx">当前车速</div>
+      </div>
+      <div class="card-bd"><div class="big num" id="speed">11<small>公里/时</small></div>
+        <div style="margin-top:14px"><span class="pill b">限速 20 公里/时</span></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hd">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <div class="tx">本次行程</div>
+      </div>
+      <div class="card-bd">
+        <div class="stat-grid">
+          <div><div class="k">已行驶</div><div class="v num"><span id="runDist">0.0</span><small>公里</small></div></div>
+          <div><div class="k">已用时</div><div class="v num" style="font-size:44px" id="runTime">00:00</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M21 10v4"/><path d="M6 12h7"/></svg></div>
+        <div class="tx">剩余电量</div>
+      </div>
+      <div class="card-bd">
+        <div class="row"><span class="k">电量</span><span class="v num" style="color:var(--green)">87%</span></div>
+        <div class="bar"><i style="width:87%"></i></div>
+        <div class="bar-note">还能行驶约 52 公里，电量充足</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右列：目的地与费用 -->
+  <div id="rightCol">
+    <div class="card">
+      <div class="card-hd">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+        <div class="tx">下一站</div>
+      </div>
+      <div class="card-bd">
+        <div class="place">校园环线 B 站</div>
+        <div class="place-note">预计 2 分钟后到达</div>
+      </div>
+    </div>
+    <div class="card" style="border-color:var(--orange)">
+      <div class="card-hd">
+        <div class="ic" style="background:var(--orange-soft);color:var(--orange)"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 8h7a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/></svg></div>
+        <div class="tx">当前费用</div>
+      </div>
+      <div class="card-bd">
+        <div class="fare-big num">¥<span id="fare">11.0</span></div>
+        <div class="fare-note">已预付 200 元，多退少补</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd">
+        <div class="ic" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <div class="tx">安全状态</div>
+      </div>
+      <div class="card-bd">
+        <div class="safety-line"><span class="k">车辆运行</span><span style="color:var(--green)">正常</span></div>
+        <div class="safety-line"><span class="k">安全带</span><span style="color:var(--green)">已系好</span></div>
+        <div class="safety-line"><span class="k">车门</span><span style="color:var(--green)">已关闭</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部大字操作条 -->
+  <div class="actionbar">
+    <button class="tab on" data-s="nav"><svg viewBox="0 0 24 24"><path d="M3 20 9 4l6 16 3-7h3"/><circle cx="9" cy="4" r="1.6"/></svg><span>路线</span></button>
+    <button class="tab" data-s="welcome"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>首页</span></button>
+    <button class="tab" data-s="settle"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span>订单</span></button>
+    <div style="flex:1"></div>
+    <button class="btn ghost" id="funcBtn" style="width:170px"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>音响</button>
+    <button class="btn danger" id="sosBtn"><svg viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5M12 18h.01"/></svg>呼叫帮助</button>
+    <button class="btn primary" id="endBtn"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 12h6"/></svg>结束行程并结算</button>
+  </div>
+
+  <!-- 迎宾页：图片背景 + 白色大卡 -->
+  <section class="screen" id="welcome">
+    <div class="screen-steps">
+      <span class="gstep" data-step="welcome"><b>1</b>上车</span><span class="gsep">›</span>
+      <span class="gstep" data-step="riding"><b>2</b>行程中</span><span class="gsep">›</span>
+      <span class="gstep" data-step="settle"><b>3</b>结算</span>
+    </div>
+    <div class="screen-inner">
+      <div class="hero" style="width:940px">
+        <div class="flag">欢迎乘坐</div>
+        <div class="hero-title" style="margin-top:24px">鸥眸校园接驳车</div>
+        <div class="hero-sub">无人驾驶 · 安全舒适 · 招手即停</div>
+        <div class="hero-pill pill g"><span class="dot"></span>车辆已就绪，请有序上车</div>
+        <div style="margin-top:40px">
+          <div class="kv"><span class="k">车辆编号</span><span class="v">AB101</span></div>
+          <div class="kv"><span class="k">剩余电量</span><span class="v" style="color:var(--green)">87%</span></div>
+          <div class="kv"><span class="k">预计续航</span><span class="v">约 52 公里</span></div>
+          <div class="kv"><span class="k">行驶路线</span><span class="v">校园环线</span></div>
+        </div>
+        <div class="hero-btns"><button class="btn primary" onclick="App.start()">开始行程</button></div>
+      </div>
+      <div class="hero-photo"><img src="../assets/car.png" alt="车辆图片"></div>
+    </div>
+    <div class="screen-tip">上车后请系好安全带，行程中如有需要请按「呼叫帮助」</div>
+  </section>
+
+  <!-- 结算页：图片背景 + 白色大卡 -->
+  <section class="screen" id="settle">
+    <div class="screen-steps">
+      <span class="gstep" data-step="welcome"><b>1</b>上车</span><span class="gsep">›</span>
+      <span class="gstep" data-step="riding"><b>2</b>行程中</span><span class="gsep">›</span>
+      <span class="gstep" data-step="settle"><b>3</b>结算</span>
+    </div>
+    <div class="screen-inner">
+      <div class="hero" style="width:840px">
+        <div class="flag">行程已结束</div>
+        <div class="hero-title" style="margin-top:24px;font-size:60px">本次行程费用</div>
+        <div style="margin-top:18px"><span class="money num">¥<span id="sumTotal">10.0</span></span></div>
+        <div style="margin-top:28px">
+          <div class="kv"><span class="k">行驶里程</span><span class="v" id="sumDist">0.0 公里</span></div>
+          <div class="kv"><span class="k">乘车时长</span><span class="v" id="sumTime">00 分 00 秒</span></div>
+          <div class="kv"><span class="k">时间费</span><span class="v" id="sumFeeTime">¥0.0</span></div>
+          <div class="kv"><span class="k">里程费</span><span class="v" id="sumFeeDist">¥10.0</span></div>
+        </div>
+        <div class="refund"><span class="k">应退金额</span><span class="v num" id="sumRefund">¥190.0</span></div>
+        <div style="font-size:28px;color:var(--ink2);font-weight:600;margin-top:20px">已预付 200 元，多退少补，退款原路返回</div>
+      </div>
+      <div class="hero" style="width:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px">
+        <div style="width:150px;height:150px;border-radius:50%;background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center">
+          <svg viewBox="0 0 48 48" style="width:90px;height:90px;stroke:currentColor;fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round"><path d="m10 25 10 10 20-22"/></svg>
+        </div>
+        <div style="font-size:46px;font-weight:800">结算完成</div>
+        <div style="font-size:32px;font-weight:700;color:var(--ink2);text-align:center;line-height:1.6">感谢乘坐<br>请携带好随身物品下车</div>
+        <button class="btn primary" style="width:100%;height:96px;font-size:34px" onclick="App.home()">返回首页，继续迎宾</button>
+      </div>
+    </div>
+    <div class="screen-tip">如有疑问，请按屏幕下方「呼叫帮助」联系工作人员</div>
+  </section>
+
+  <!-- 结束行程确认：防误触，确认后才进入结算 -->
+  <div class="mask" id="endMask">
+    <div class="dialog">
+      <h3>确定现在结束行程吗？</h3>
+      <p>结束后将停止计费并生成本次费用，确认后会进入结算页面。</p>
+      <div class="btns">
+        <button class="btn ghost" onclick="App.cancelEnd()">继续乘坐</button>
+        <button class="btn primary" onclick="App.confirmEnd()">确定结束并结算</button>
+      </div>
+    </div>
+  </div>
+  <!-- 常用功能：暂时停车 / 连接蓝牙 / 播放讲解 -->
+  <div class="mask" id="funcMask">
+    <div class="dialog" style="width:1000px">
+      <h3>常用功能</h3>
+      <p>行程中随时可以使用，不影响计费与路线</p>
+      <div class="func-list">
+        <button class="func-btn" id="parkBtn" onclick="App.togglePark()">
+          <span class="func-ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 16V8h3.4a2.6 2.6 0 0 1 0 5.2H9"/></svg></span>
+          <span class="func-tx"><b>暂时停车</b><small>停车期间照常计费</small></span>
+          <span class="func-state" id="parkState">未启用</span>
+        </button>
+        <button class="func-btn" id="btBtn" onclick="App.toggleBt()">
+          <span class="func-ic"><svg viewBox="0 0 24 24"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg></span>
+          <span class="func-tx"><b>连接蓝牙</b><small>连接手机播放车内音乐</small></span>
+          <span class="func-state" id="btState">未连接</span>
+        </button>
+        <button class="func-btn" id="guideBtn" onclick="App.toggleGuide()">
+          <span class="func-ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="m11 7 4 3-4 3V7Z"/></svg></span>
+          <span class="func-tx"><b>播放讲解</b><small>沿途景点自动讲解</small></span>
+          <span class="func-state" id="guideState">已暂停</span>
+        </button>
+      </div>
+      <div class="btns"><button class="btn ghost" style="flex:1" onclick="App.closeFunc()">返回路线</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="../assets/js/park-route-data.js"></script>
+<script src="../assets/js/park-scene-data.js"></script>
+<script src="../assets/js/nav3d.js"></script>
+<script>
+(function(){
+  function $(id){ return document.getElementById(id); }
+
+  /* 时钟 */
+  function tick(){
+    var d=new Date(), p=function(n){return n<10?'0'+n:''+n;};
+    $('clock').textContent=p(d.getHours())+':'+p(d.getMinutes());
+    var wk=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+    $('clockDate').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 '+wk[d.getDay()];
+  }
+  tick(); setInterval(tick,15000);
+
+  /* 3D 场景：传入已规划路线，蓝色车道引导带 + 白色前进箭头才会出现 */
+  var R = window.PARK_ROUTE || [], acc=[0], total=0;
+  for(var i=1;i<R.length;i++){ total += Math.hypot(R[i][0]-R[i-1][0], R[i][1]-R[i-1][1]); acc.push(total); }
+  function at(s){
+    s = s % total; if(s<0)s+=total;
+    var lo=0, hi=acc.length-1;
+    while(lo<hi-1){ var m=(lo+hi)>>1; if(acc[m]<=s)lo=m; else hi=m; }
+    var a=R[lo], b=R[(lo+1)%R.length], seg=acc[lo+1]-acc[lo]||1, k=(s-acc[lo])/seg;
+    return { x:a[0]+(b[0]-a[0])*k, y:a[1]+(b[1]-a[1])*k,
+             yaw:Math.atan2(b[1]-a[1], b[0]-a[0]) };
+  }
+  var nav=null, t0=performance.now();
+  try{
+    nav = Nav3D.create($('cv'));
+    nav.setVisible(true);
+    nav.setData({path:R, pathState:'ready', pose:at(42), speedKmh:11});
+    setInterval(function(){
+      var s = (performance.now()-t0)/1000 * 3.1 + 42;
+      var inf = nav.setData({path:R, pathState:'ready', pose:at(s), speedKmh:11});
+      var d = (inf && inf.nextDist!=null) ? Math.round(inf.nextDist) : 89;
+      $('gdist').textContent = d;
+      $('gact').textContent = (inf && inf.action) ? inf.action : '继续前行';
+      var dir = inf && inf.dir ? inf.dir : 'straight';
+      $('gicon').innerHTML = dir==='left'
+        ? '<svg viewBox="0 0 48 48"><path d="M24 42V22M24 22 10 36M24 22l14 14"/><path d="M24 22V8"/></svg>'
+        : dir==='right'
+        ? '<svg viewBox="0 0 48 48"><path d="M24 42V22M24 22 10 36M24 22l14 14"/></svg>'
+        : '<svg viewBox="0 0 48 48"><path d="M24 42V10M24 10 9 25M24 10l15 15"/></svg>';
+    }, 60);
+  }catch(e){ console.warn('3D unavailable', e); }
+
+  /* ============================================================
+     行程状态机：上车 → 行程中 → 结算 → 上车
+     只能沿流程前进，底栏页签不能随意跳到首页或订单页
+     ============================================================ */
+  var ORDER=['welcome','riding','settle'];
+  var STATE='welcome';
+  var SPEED=11, PREPAID=200, RULE={perMin:0.5, baseFare:10, baseKm:1.5, perKm:5};
+  var trip={t0:0, elapsed:0, dist:0, feeTime:0, feeDist:10, total:10};
+  var screens={welcome:$('welcome'), settle:$('settle')};
+  var toastTimer=null;
+
+  function pad(n){ return n<10?'0'+n:''+n; }
+  function hm(sec){ return pad(Math.floor(sec/60))+':'+pad(Math.floor(sec%60)); }
+  function cnTime(sec){ return pad(Math.floor(sec/60))+' 分 '+pad(Math.floor(sec%60))+' 秒'; }
+  function toast(msg){
+    var t=$('toast'); t.textContent=msg; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('on'); },2600);
+  }
+
+  /* 按真实计费规则实时累加；停车期间照常计费 */
+  function compute(){
+    var sec = STATE==='riding' ? (performance.now()-trip.t0)/1000 : trip.elapsed;
+    trip.dist    = SPEED*sec/3600;
+    trip.feeTime = RULE.perMin*sec/60;
+    trip.feeDist = RULE.baseFare + Math.max(0, trip.dist-RULE.baseKm)*RULE.perKm;
+    trip.total   = trip.feeTime + trip.feeDist;
+    $('fare').textContent    = trip.total.toFixed(1);
+    $('runDist').textContent = trip.dist.toFixed(1);
+    $('runTime').textContent = hm(sec);
+  }
+  function fillSettle(){
+    $('sumTotal').textContent   = trip.total.toFixed(1);
+    $('sumDist').textContent    = trip.dist.toFixed(1)+' 公里';
+    $('sumTime').textContent    = cnTime(trip.elapsed);
+    $('sumFeeTime').textContent = '¥'+trip.feeTime.toFixed(1);
+    $('sumFeeDist').textContent = '¥'+trip.feeDist.toFixed(1);
+    $('sumRefund').textContent  = '¥'+Math.max(0,PREPAID-trip.total).toFixed(1);
+  }
+  function paintSteps(){
+    var cur=ORDER.indexOf(STATE);
+    document.querySelectorAll('.guide-steps, .screen-steps').forEach(function(box){
+      box.querySelectorAll('.gstep').forEach(function(el,i){
+        el.classList.toggle('on', i===cur);
+        el.classList.toggle('done', i<cur);
+      });
+    });
+  }
+  function paintTabs(){
+    document.querySelectorAll('.tab').forEach(function(b){
+      var active = (STATE==='riding' && b.dataset.s==='nav');
+      b.classList.toggle('on', active);
+      b.classList.toggle('off', !active);
+    });
+  }
+  function show(name){
+    STATE = name || 'riding';
+    Object.keys(screens).forEach(function(k){ screens[k].classList.toggle('on', k===STATE); });
+    paintSteps(); paintTabs(); compute();
+    var st=$('tbState');
+    st.innerHTML='<span class="dot"></span>'+(STATE==='riding'?'自动驾驶中':(STATE==='settle'?'行程已结束':'车辆已就绪'));
+    st.style.color = STATE==='riding'?'var(--green)':(STATE==='settle'?'var(--blue-deep)':'var(--green)');
+    paintFunc();
+  }
+
+  /* 三个常驻功能：暂时停车 / 连接蓝牙 / 播放讲解 */
+  var func={park:false, bt:false, guide:false};
+  var FUNC_CFG={park:['parkBtn','parkState','已启用','未启用'],
+                bt:['btBtn','btState','已连接','未连接'],
+                guide:['guideBtn','guideState','播放中','已暂停']};
+  function paintFunc(){
+    Object.keys(FUNC_CFG).forEach(function(k){
+      var c=FUNC_CFG[k], on=func[k];
+      $(c[0]).classList.toggle('on', on);
+      $(c[1]).textContent = on ? c[2] : c[3];
+    });
+    if(STATE==='riding'){
+      var st=$('tbState');
+      st.innerHTML='<span class="dot"></span>'+(func.park?'暂时停车中':'自动驾驶中');
+      st.style.color=func.park?'var(--orange)':'var(--green)';
+    }
+  }
+
+  /* 对外只暴露合法动作 */
+  var App={
+    start: function(){
+      if(STATE!=='welcome') return;
+      trip.t0=performance.now(); trip.elapsed=0;
+      show(null); toast('行程已开始，祝您乘坐愉快');
+    },
+    end: function(){
+      if(STATE!=='riding') return;
+      $('endMask').classList.add('on');
+    },
+    cancelEnd: function(){ $('endMask').classList.remove('on'); },
+    confirmEnd: function(){
+      if(STATE!=='riding') return;
+      trip.elapsed=(performance.now()-trip.t0)/1000;
+      compute(); fillSettle();
+      $('endMask').classList.remove('on');
+      show('settle');
+    },
+    home: function(){
+      if(STATE!=='settle') return;
+      trip.elapsed=0; show('welcome');
+    },
+    openFunc: function(){ if(STATE!=='riding') return; $('funcMask').classList.add('on'); },
+    closeFunc: function(){ $('funcMask').classList.remove('on'); },
+    togglePark: function(){
+      func.park=!func.park; paintFunc();
+      toast(func.park?'已暂时停车，停车期间照常计费':'已恢复行驶');
+    },
+    toggleBt: function(){
+      func.bt=!func.bt; paintFunc();
+      toast(func.bt?'蓝牙已连接：我的手机':'蓝牙已断开');
+    },
+    toggleGuide: function(){
+      func.guide=!func.guide; paintFunc();
+      toast(func.guide?'校园讲解已开始播放':'校园讲解已暂停');
+    }
+  };
+  window.App=App;
+
+  /* 底栏页签：行程中不允许回首页 / 看订单 */
+  document.querySelectorAll('.tab').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(STATE!=='riding') return;
+      if(b.dataset.s==='nav') return;
+      toast(b.dataset.s==='welcome' ? '行程中不能返回首页，请先结束行程' : '行程结束后才能查看订单');
+    });
+  });
+  $('endBtn').addEventListener('click', function(){ App.end(); });
+  $('funcBtn').addEventListener('click', function(){ App.openFunc(); });
+  $('sosBtn').addEventListener('click', function(){ toast('正在呼叫工作人员，请稍候'); });
+  setInterval(compute, 500);
+
+  /* 初始状态固定为上车；仅设计评审可用 ?demo=riding / ?demo=settle / ?demo=func 直接看对应屏 */
+  var demo=new URLSearchParams(location.search).get('demo');
+  if(demo==='settle'){ trip.elapsed=522; show('settle'); fillSettle(); }
+  else if(demo==='riding' || demo==='func'){
+    trip.t0=performance.now()-522000; show(null);
+    if(demo==='func') App.openFunc();
+  }
+  else show('welcome');
+
+  /* 按真实屏幕尺寸等比缩放并居中；不同比例时两侧由同一张背景图铺满 */
+  function fit(){
+    document.documentElement.style.setProperty('--k',
+      Math.min(window.innerWidth/1920, window.innerHeight/1200));
+  }
+  fit(); window.addEventListener('resize', fit);
+})();
+</script>
+</body>
+</html>

@@ -30,8 +30,8 @@ android {
         applicationId = "com.omo.passenger"
         minSdk = 26
         targetSdk = 37
-        versionCode = 7
-        versionName = "1.0.6-board1"
+        versionCode = 8
+        versionName = "1.0.7-board1"
 
         // 空值表示未配置，原生不会去连 MQTT，页面照常显示"未连接"
         buildConfigField("String", "MQTT_HOST", quoted(localProp("omo.mqtt.host")))
@@ -89,7 +89,9 @@ val preparePassengerAssets by tasks.registering {
             .replace("https://aka.doubaocdn.com/s/7q93oYcqNa", "assets/car.png")
         html = html.replace(Regex("@font-face\\s*\\{[^}]*}", RegexOption.DOT_MATCHES_ALL), "")
         dest.resolve("index.html").writeText(html, Charsets.UTF_8)
-        images.copyRecursively(dest.resolve("assets"), overwrite = true)
+        val assetsDest = dest.resolve("assets")
+        assetsDest.deleteRecursively()   // 同步源目录，避免删除的资源残留在 APK 里
+        images.copyRecursively(assetsDest, overwrite = true)
     }
 }
 android.sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/passengerAssets").get().asFile)
