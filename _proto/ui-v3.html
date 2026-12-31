@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMO / INSTRUMENT SERIES — Viewfinder HMI</title>
+<style>
+/* ============================================================
+   OMO INSTRUMENT SERIES / "VIEWFINDER"
+   设计语言：精密取景器 + 编辑式排版 + 瑞士仪器刻度
+   规则：无玻璃拟态、无渐变、无发光、无 emoji、无大圆角卡片堆叠
+        单一信号橙、1px 细线、等宽数字、大负空间、克制字重对比
+   ============================================================ */
+:root{
+  --ink:#11161A; --ink2:#182026; --ink3:#222B31;
+  --paper:#EEEDE7; --paper2:#F7F6F1;
+  --chalk:#F1F0EA; --chalk2:rgba(241,240,234,.62); --chalk3:rgba(241,240,234,.36);
+  --line:rgba(17,22,26,.17); --line2:rgba(17,22,26,.09);
+  --wline:rgba(241,240,234,.16); --wline2:rgba(241,240,234,.08);
+  --signal:#E05529; --signal-dim:rgba(224,85,41,.14);
+  --good:#4B8B69; --warn:#C08A3E;
+  --sans:"Source Han Sans SC VF","Source Han Sans SC","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --mono:"SF Mono","SFMono-Regular",Consolas,"Roboto Mono","Liberation Mono",ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#0A0E11;font-family:var(--sans);color:var(--chalk)}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--chalk3)}
+.caps{font-size:11px;letter-spacing:.18em;font-weight:600}
+
+/* ---------- 画布 1920×1200 ---------- */
+#frame{position:relative;width:1920px;height:1200px;transform-origin:0 0;background:var(--ink);overflow:hidden}
+
+/* ---------- 顶部铭牌栏 ---------- */
+.topbar{position:absolute;left:0;top:0;width:100%;height:66px;background:var(--ink);
+  display:flex;align-items:center;padding:0 40px;border-bottom:1px solid var(--wline);z-index:40}
+.topbar::after{content:"";position:absolute;left:0;bottom:-1px;width:36%;height:1px;background:var(--signal)}
+.brand{display:flex;align-items:baseline;gap:12px}
+.brand-mark{font-family:var(--mono);font-size:27px;font-weight:700;letter-spacing:-.08em;color:var(--chalk)}
+.brand-mark i{font-style:normal;color:var(--signal)}
+.brand-sub{font-family:var(--mono);font-size:10px;letter-spacing:.26em;color:var(--chalk3);border-left:1px solid var(--wline);padding-left:12px}
+.tb-div{width:1px;height:26px;background:var(--wline);margin:0 24px}
+.tb-unit{font-family:var(--mono);font-size:14px;letter-spacing:.06em}
+.tb-cjk{font-size:13px;letter-spacing:.08em}
+.tb-label{font-size:10px;letter-spacing:.2em;color:var(--chalk3);margin-right:9px}
+.tb-flex{flex:1}
+.tb-right{display:flex;align-items:center;gap:26px}
+.tb-stat{display:flex;align-items:baseline;gap:8px}
+.tb-stat .v{font-family:var(--mono);font-size:13px;letter-spacing:.02em}
+.dot{width:6px;height:6px;background:var(--good);display:inline-block;flex:none}
+.dot.sig{background:var(--signal)}
+.tb-clock{font-family:var(--mono);font-size:27px;letter-spacing:-.04em;line-height:1}
+.tb-date{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--chalk3);text-align:right;margin-top:3px}
+
+/* ---------- 3D 视窗 ---------- */
+#view{position:absolute;left:0;top:66px;width:1920px;height:1044px;overflow:hidden;background:#c9d9e8}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* 取景器暗角：让亮色天空上的白色 HUD 有对比，同时压出电影感 */
+#view::after{content:"";position:absolute;inset:0;z-index:10;pointer-events:none;
+  background:linear-gradient(180deg,rgba(9,15,19,.34) 0,rgba(9,15,19,.06) 22%,transparent 46%,transparent 62%,rgba(9,15,19,.10) 84%,rgba(9,15,19,.30) 100%),
+             radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(9,15,19,.16) 100%)}
+.crop{position:absolute;width:26px;height:26px;z-index:12;pointer-events:none;opacity:.92}
+.crop::before,.crop::after{content:"";position:absolute;background:var(--chalk);box-shadow:0 0 3px rgba(9,15,19,.55)}
+.crop::before{width:26px;height:1px}.crop::after{width:1px;height:26px}
+.crop.tl{left:26px;top:26px}.crop.tr{right:26px;top:26px}.crop.tr::before{right:0}.crop.tr::after{right:0}
+.crop.bl{left:26px;bottom:26px}.crop.bl::before{bottom:0}.crop.bl::after{bottom:0}
+.crop.br{right:26px;bottom:26px}.crop.br::before{right:0;bottom:0}.crop.br::after{right:0;bottom:0}
+.viewfinder-meta{position:absolute;left:50%;top:34px;transform:translateX(-50%);z-index:12;
+  display:flex;align-items:center;gap:14px;color:var(--chalk);text-shadow:0 1px 4px rgba(9,15,19,.8);
+  font-family:var(--mono);font-size:10px;letter-spacing:.22em}
+.viewfinder-meta .bar{width:44px;height:1px;background:rgba(241,240,234,.7)}
+.reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:11;opacity:.5;pointer-events:none}
+.reticle::before,.reticle::after{content:"";position:absolute;background:var(--chalk);box-shadow:0 0 3px rgba(9,15,19,.6)}
+.reticle::before{width:1px;height:22px;left:0;top:-11px}
+.reticle::after{width:22px;height:1px;left:-11px;top:0}
+/* 底部刻度尺 */
+.ruler{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);width:560px;z-index:12;opacity:.85}
+.ruler-line{height:1px;background:var(--wline);position:relative}
+.ruler-line i{position:absolute;top:0;width:1px;height:9px;background:var(--chalk);box-shadow:0 0 3px rgba(9,15,19,.6)}
+.ruler-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--chalk);text-shadow:0 1px 4px rgba(9,15,19,.8);margin-top:8px}
+.ruler-cap{text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:.24em;color:var(--chalk2);text-shadow:0 1px 4px rgba(9,15,19,.8);margin-top:7px}
+
+/* ---------- 通用面板 ---------- */
+.panel{position:absolute;z-index:20;border:1px solid var(--line);background:var(--paper);
+  color:var(--ink);box-shadow:0 24px 60px -30px rgba(8,14,18,.55)}
+.panel::before{content:"";position:absolute;inset:3px;border:1px solid var(--line2);pointer-events:none}
+.panel.dark{background:var(--ink2);border-color:var(--wline);color:var(--chalk);
+  box-shadow:0 24px 60px -30px rgba(0,0,0,.6)}
+.panel.dark::before{border-color:var(--wline2)}
+.panel-head{height:46px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;border-bottom:1px solid var(--line)}
+.panel.dark .panel-head{border-bottom-color:var(--wline)}
+.panel-head .t{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(17,22,26,.55)}
+.panel.dark .panel-head .t{color:var(--chalk3)}
+.panel-head .n{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:rgba(17,22,26,.35)}
+.panel.dark .panel-head .n{color:var(--chalk3)}
+.hr{height:1px;background:var(--line2)}
+.panel.dark .hr{background:var(--wline2)}
+
+/* ---------- 左：遥测刻度列 ---------- */
+#leftPanel{left:40px;top:104px;width:328px}
+.speed-block{padding:22px 22px 18px;display:flex;align-items:flex-end;justify-content:space-between}
+.speed-num{font-family:var(--mono);font-size:96px;font-weight:600;line-height:.84;letter-spacing:-.08em}
+.speed-unit{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:rgba(17,22,26,.5);margin-top:10px}
+.speed-cap{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:rgba(17,22,26,.42);margin-bottom:12px}
+/* 垂直刻度 */
+.vscale{width:26px;height:78px;position:relative;border-right:1px solid var(--line);padding-right:7px}
+.vscale i{position:absolute;right:0;width:8px;height:1px;background:rgba(17,22,26,.35)}
+.vscale i.on{width:15px;background:var(--signal)}
+.vscale span{position:absolute;right:11px;font-family:var(--mono);font-size:8px;color:rgba(17,22,26,.4);transform:translateY(-50%)}
+.limit-row{display:flex;justify-content:space-between;align-items:center;padding:11px 22px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.limit-row .k{font-size:11px;letter-spacing:.12em;color:rgba(17,22,26,.55)}
+.limit-row .v{font-family:var(--mono);font-size:13px;font-weight:600}
+.tag-signal{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--signal);border:1px solid var(--signal);padding:3px 6px}
+.state-row{padding:16px 22px;display:flex;align-items:center;gap:11px}
+.state-row .dot{background:var(--good)}
+.state-row .txt{font-size:15px;font-weight:600;letter-spacing:.02em}
+.state-row .en{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:rgba(17,22,26,.42);margin-left:auto}
+.desc{font-size:11.5px;line-height:1.6;color:rgba(17,22,26,.55);padding:0 22px 16px}
+.metric-2{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.metric-2>div{padding:15px 22px}
+.metric-2>div+div{border-left:1px solid var(--line2)}
+.metric-2 .k{font-size:10px;letter-spacing:.16em;color:rgba(17,22,26,.45);margin-bottom:7px}
+.metric-2 .v{font-family:var(--mono);font-size:27px;letter-spacing:-.04em}
+.metric-2 .v small{font-size:11px;color:rgba(17,22,26,.45);letter-spacing:0;margin-left:4px}
+.batt{padding:16px 22px}
+.batt-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:11px}
+.batt-top .k{font-size:10px;letter-spacing:.16em;color:rgba(17,22,26,.45)}
+.batt-top .v{font-family:var(--mono);font-size:16px}
+.batt-top .v b{color:var(--good)}
+.batt-scale{height:11px;display:flex;gap:2px}
+.batt-scale i{flex:1;background:rgba(17,22,26,.10)}
+.batt-scale i.on{background:var(--ink)}
+.batt-foot{display:flex;justify-content:space-between;margin-top:8px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:rgba(17,22,26,.42)}
+.fare{padding:16px 22px;border-top:1px solid var(--line2)}
+.fare-inner{border:1px solid var(--line);padding:13px 15px;display:flex;align-items:center;justify-content:space-between}
+.fare .k{font-size:11px;letter-spacing:.1em;color:rgba(17,22,26,.6)}
+.fare .sub{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:rgba(17,22,26,.38);margin-top:5px}
+.fare .v{font-family:var(--mono);font-size:31px;letter-spacing:-.05em;color:var(--signal)}
+.safety{padding:0 22px 6px}
+.safety-row{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line2);font-size:11.5px}
+.safety-row .k{color:rgba(17,22,26,.55);letter-spacing:.08em}
+.safety-row .v{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--good)}
+
+/* ---------- 右：转向指令铭牌 ---------- */
+#rightPanel{right:40px;top:104px;width:330px}
+.maneuver{padding:24px 24px 22px}
+.maneuver-top{display:flex;justify-content:space-between;align-items:flex-start}
+.maneuver-arrow{width:62px;height:62px;color:var(--signal)}
+.maneuver-arrow svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:square;stroke-linejoin:miter}
+.maneuver-idx{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--chalk3)}
+.maneuver-dist{font-family:var(--mono);font-size:96px;line-height:.92;letter-spacing:-.08em;margin-top:18px}
+.maneuver-dist small{font-size:22px;letter-spacing:0;color:var(--chalk2);margin-left:8px}
+.maneuver-act{font-size:20px;font-weight:600;letter-spacing:.06em;margin-top:14px}
+.maneuver-road{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--chalk2);margin-top:7px}
+/* 接近度：细刻度，越接近下一转向越短 */
+.approach{margin-top:14px;display:flex;align-items:center;gap:12px}
+.approach .track{flex:1;height:1px;background:var(--wline);position:relative}
+.approach .track i{position:absolute;left:0;top:-1px;height:3px;background:var(--signal);width:23%}
+.approach .track i::after{content:"";position:absolute;right:0;top:-3px;width:1px;height:9px;background:var(--signal)}
+.approach .lbl{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--chalk3)}
+.maneuver-meta{margin-top:16px;border-top:1px solid var(--wline)}
+.maneuver-meta .r{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--wline2)}
+.maneuver-meta .k{font-size:10px;letter-spacing:.16em;color:var(--chalk2)}
+.maneuver-meta .v{font-family:var(--mono);font-size:16px;color:var(--chalk)}
+/* 铭牌角标 */
+.corner-mark{position:absolute;right:-1px;top:-1px;width:9px;height:9px;background:var(--signal);z-index:2}
+.progress{padding:18px 24px 20px}
+.progress-top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--chalk3)}
+.progress-track{height:3px;background:var(--wline);margin-top:11px;position:relative}
+.progress-track i{position:absolute;left:0;top:0;height:3px;background:var(--signal);width:36%}
+.progress-track i::after{content:"";position:absolute;right:-1px;top:-4px;width:1px;height:11px;background:var(--signal)}
+.progress-stops{display:flex;justify-content:space-between;margin-top:9px;font-family:var(--mono);font-size:9px;color:var(--chalk3)}
+
+/* ---------- 底部控制条 ---------- */
+.bottom{position:absolute;left:0;bottom:0;width:100%;height:90px;background:var(--ink);
+  border-top:1px solid var(--wline);display:flex;align-items:center;padding:0 40px;z-index:40;gap:0}
+.ctl{display:flex;align-items:center;gap:12px;height:100%;padding-right:28px;border-right:1px solid var(--wline2)}
+.ctl .sign{font-family:var(--mono);font-size:19px;color:var(--chalk3);width:20px;text-align:center;cursor:pointer}
+.ctl .val{font-family:var(--mono);font-size:15px;width:48px;text-align:center}
+.ctl .cap{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--chalk3);margin-right:4px}
+.ctl .slider{width:96px;height:1px;background:var(--wline);position:relative}
+.ctl .slider i{position:absolute;left:0;top:0;height:1px;background:var(--chalk);width:62%}
+.ctl .slider i::after{content:"";position:absolute;right:-2px;top:-3px;width:5px;height:7px;background:var(--chalk)}
+.dock{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:100%}
+.dock-item{position:relative;height:100%;padding:0 21px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--chalk2);transition:color .2s}
+.dock-item svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:square;stroke-linejoin:miter}
+.dock-item .lb{font-size:10px;letter-spacing:.14em;font-weight:600}
+.dock-item.on{color:var(--chalk)}
+.dock-item.on::after{content:"";position:absolute;left:21px;right:21px;bottom:0;height:2px;background:var(--signal)}
+.dock-item:hover{color:var(--chalk)}
+.sos{margin-left:auto;display:flex;align-items:center;gap:10px;border:1px solid var(--signal);color:var(--signal);
+  padding:11px 18px;font-family:var(--mono);font-size:11px;letter-spacing:.16em}
+.sos svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
+.bottom-mark{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--chalk3);margin-left:26px}
+
+/* ---------- 屏幕切换（原型用） ---------- */
+.screen{position:absolute;inset:0;display:none;z-index:30}
+.screen.on{display:block}
+
+/* ---------- 迎宾铭牌 ---------- */
+#welcome{background:var(--ink)}
+.welcome-grid{position:absolute;inset:0;
+  background-image:linear-gradient(var(--wline2) 1px,transparent 1px),linear-gradient(90deg,var(--wline2) 1px,transparent 1px);
+  background-size:120px 120px;opacity:.55}
+.welcome-inner{position:absolute;left:150px;top:50%;transform:translateY(-50%)}
+.w-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.42em;color:var(--signal);margin-bottom:34px}
+.w-title{font-family:var(--mono);font-size:150px;font-weight:500;line-height:.82;letter-spacing:-.09em}
+.w-title i{font-style:normal;color:var(--signal)}
+.w-rule{width:520px;height:1px;background:var(--wline);margin:44px 0 26px}
+.w-sub{font-size:22px;font-weight:300;letter-spacing:.34em;color:var(--chalk2)}
+.w-en{font-family:var(--mono);font-size:10px;letter-spacing:.32em;color:var(--chalk3);margin-top:14px}
+.w-stats{display:flex;gap:64px;margin-top:76px}
+.w-stat .k{font-family:var(--mono);font-size:9px;letter-spacing:.22em;color:var(--chalk3);margin-bottom:10px}
+.w-stat .v{font-family:var(--mono);font-size:26px;letter-spacing:-.03em}
+.w-stat .v small{font-size:11px;color:var(--chalk3);letter-spacing:.06em;margin-left:7px}
+.welcome-right{position:absolute;right:150px;top:50%;transform:translateY(-50%);text-align:right}
+.w-qr{width:150px;height:150px;border:1px solid var(--wline);position:relative;margin-left:auto}
+.w-qr::before,.w-qr::after{content:"";position:absolute;background:var(--wline)}
+.w-qr::before{left:50%;top:0;width:1px;height:100%}
+.w-qr::after{top:50%;left:0;height:1px;width:100%}
+.w-qr i{position:absolute;width:9px;height:9px;border:1px solid var(--chalk2)}
+.w-qr i:nth-child(1){left:14px;top:14px}.w-qr i:nth-child(2){right:14px;top:14px}
+.w-qr i:nth-child(3){left:14px;bottom:14px}.w-qr i:nth-child(4){right:14px;bottom:14px}
+.w-qr b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--chalk2)}
+.w-right-cap{font-family:var(--mono);font-size:9px;letter-spacing:.24em;color:var(--chalk3);margin-top:20px}
+.welcome-foot{position:absolute;left:150px;right:150px;bottom:74px;display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--chalk3);border-top:1px solid var(--wline);padding-top:20px}
+
+/* ---------- 结算票据 ---------- */
+#settle{background:var(--ink)}
+.ticket{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1420px;height:880px;
+  background:var(--paper);color:var(--ink);display:flex;flex-direction:column;border:1px solid rgba(17,22,26,.3)}
+.ticket-top{height:88px;background:var(--ink);color:var(--chalk);display:flex;align-items:center;padding:0 42px;justify-content:space-between}
+.ticket-top .l{display:flex;align-items:baseline;gap:22px}
+.ticket-top .tt{font-size:25px;font-weight:600;letter-spacing:.12em}
+.ticket-top .en{font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--chalk3)}
+.ticket-top .r{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--chalk3)}
+.ticket-body{flex:1;display:grid;grid-template-columns:1fr 1fr}
+.ticket-l{padding:46px 50px;border-right:1px solid var(--line)}
+.ticket-r{padding:46px 50px;display:flex;flex-direction:column}
+.t-label{font-family:var(--mono);font-size:9px;letter-spacing:.26em;color:rgba(17,22,26,.45);margin-bottom:18px}
+.t-row{display:flex;justify-content:space-between;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--line2)}
+.t-row .k{font-size:12px;letter-spacing:.1em;color:rgba(17,22,26,.55)}
+.t-row .v{font-family:var(--mono);font-size:16px;letter-spacing:-.01em}
+.t-vehicle{display:flex;align-items:center;gap:20px;padding:26px 0 34px;border-bottom:1px solid var(--line)}
+.t-vehicle img{height:84px;width:auto}
+.t-vehicle .vid{font-family:var(--mono);font-size:26px;letter-spacing:-.03em}
+.t-vehicle .route{font-size:13px;color:rgba(17,22,26,.55);margin-top:6px;letter-spacing:.08em}
+.t-note{margin-top:auto;font-size:11px;line-height:1.8;color:rgba(17,22,26,.5)}
+.t-total{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.t-total .k{font-size:13px;letter-spacing:.14em;color:rgba(17,22,26,.55)}
+.t-total .v{font-family:var(--mono);font-size:68px;letter-spacing:-.07em;line-height:.9;color:var(--signal)}
+.t-total .v small{font-size:20px;letter-spacing:0;margin-right:6px}
+.t-breakdown{margin-top:24px}
+.t-bd-row{display:flex;justify-content:space-between;padding:12px 0;font-size:13px}
+.t-bd-row .k{color:rgba(17,22,26,.6)}
+.t-bd-row .v{font-family:var(--mono);font-size:15px}
+.t-meter{height:2px;background:var(--line2);margin-top:20px;display:flex}
+.t-meter i{display:block;height:2px}
+.t-meter i.a{background:var(--ink);width:22%}
+.t-meter i.b{background:var(--signal);width:78%}
+.t-meter-cap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:rgba(17,22,26,.4);margin-top:9px}
+/* 行程时间轴：票据记录，填补右栏留白并给出可核对的时间证据 */
+.t-timeline{margin-top:36px;padding-top:20px;border-top:1px solid var(--line2)}
+.t-timeline>.cap{font-family:var(--mono);font-size:9px;letter-spacing:.24em;color:rgba(17,22,26,.4);margin-bottom:22px}
+.t-tl-track{position:relative;height:1px;background:var(--line);margin:0 8px}
+.t-tl-track .fill{position:absolute;left:0;top:0;height:1px;background:var(--ink);width:100%}
+.t-tl-node{position:absolute;top:-4px;width:9px;height:9px;background:var(--paper);border:1px solid var(--ink)}
+.t-tl-node.end{background:var(--signal);border-color:var(--signal)}
+.t-tl-labels{display:flex;justify-content:space-between;margin:18px 0 0}
+.t-tl-labels>div{width:33%}
+.t-tl-labels>div:nth-child(2){text-align:center}
+.t-tl-labels>div:last-child{text-align:right}
+.t-tl-labels .t{font-family:var(--mono);font-size:15px;letter-spacing:-.02em}
+.t-tl-labels .k{font-size:10px;letter-spacing:.12em;color:rgba(17,22,26,.45);margin-top:6px}
+.t-tl-foot{display:flex;justify-content:space-between;margin-top:22px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:rgba(17,22,26,.4)}
+.t-refund{margin-top:auto;border:1px solid var(--line);padding:20px 24px;display:flex;justify-content:space-between;align-items:center}
+.t-refund .k{font-size:12px;letter-spacing:.14em;color:rgba(17,22,26,.6)}
+.t-refund .k small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:rgba(17,22,26,.35);margin-top:6px}
+.t-refund .v{font-family:var(--mono);font-size:38px;letter-spacing:-.05em}
+.ticket-foot{height:64px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 42px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:rgba(17,22,26,.45)}
+.ticket-foot .sig{color:var(--signal)}
+
+/* ---------- 动效 ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.05s}.d2{animation-delay:.11s}.d3{animation-delay:.17s}.d4{animation-delay:.23s}.d5{animation-delay:.29s}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.draw{transform-origin:left;animation:draw .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sweep{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+</style>
+</head>
+<body>
+<div id="frame">
+
+  <!-- ============ 顶部铭牌栏 ============ -->
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">OM<i>O</i></span><span class="brand-sub">INSTRUMENT SERIES</span></div>
+    <div class="tb-div"></div>
+    <span class="tb-label">VEHICLE</span><span class="tb-unit" id="tbVid">OMO_0008</span>
+    <div class="tb-div"></div>
+    <span class="tb-label">ROUTE</span><span class="tb-unit tb-cjk">湖南大学 · 校园接驳环线</span>
+    <div class="tb-flex"></div>
+    <div class="tb-right">
+      <div class="tb-stat"><span class="dot"></span><span class="eyebrow">MQTT</span><span class="v">2 HZ</span></div>
+      <div class="tb-stat"><span class="dot"></span><span class="eyebrow">POSE</span><span class="v">20 HZ</span></div>
+      <div class="tb-stat"><span class="dot sig"></span><span class="eyebrow">GNSS</span><span class="v">RTK FIX</span></div>
+      <div class="tb-div"></div>
+      <div><div class="tb-clock mono" id="clock">15:32</div><div class="tb-date" id="clockDate">2026.12.31 THU</div></div>
+    </div>
+  </header>
+
+  <!-- ============ 3D 视窗 ============ -->
+  <div id="view">
+    <canvas id="cv"></canvas>
+    <div class="reticle"></div>
+    <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+    <div class="viewfinder-meta"><span class="bar"></span>LIVE VIEW / ENU MAP / 20 HZ<span class="bar"></span></div>
+    <div class="ruler">
+      <div class="ruler-line" id="rulerLine"></div>
+      <div class="ruler-labels"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 m</span></div>
+      <div class="ruler-cap">DISTANCE SCALE · 1:400</div>
+    </div>
+  </div>
+
+  <!-- ============ 左：遥测刻度列 ============ -->
+  <aside class="panel" id="leftPanel">
+    <div class="panel-head"><span class="t">Telemetry / 实时遥测</span><span class="n">01</span></div>
+    <div class="speed-block">
+      <div>
+        <div class="speed-cap">GROUND SPEED</div>
+        <div class="speed-num" id="spd">11</div>
+        <div class="speed-unit">km / h</div>
+      </div>
+      <div class="vscale" id="vscale"></div>
+    </div>
+    <div class="limit-row"><span class="k">限速 / SPEED LIMIT</span><span style="display:flex;align-items:center;gap:12px"><span class="v">20 km/h</span><span class="tag-signal">LIM</span></span></div>
+    <div class="state-row"><span class="dot"></span><span class="txt">自动驾驶中</span><span class="en">AUTO 03</span></div>
+    <div class="desc">车辆正沿规划路线行驶，环境感知与定位系统工作正常，请勿倚靠车门。</div>
+    <div class="metric-2">
+      <div><div class="k">累计里程 / ODO</div><div class="v"><span id="odo">1.8</span><small>km</small></div></div>
+      <div><div class="k">累计时长 / TIME</div><div class="v" id="tm">08:42</div></div>
+    </div>
+    <div class="batt">
+      <div class="batt-top"><span class="k">动力电池 / BATTERY</span><span class="v"><b>87</b>% · 续航 <b>52</b> km</span></div>
+      <div class="batt-scale" id="battScale"></div>
+      <div class="batt-foot"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 %</span></div>
+    </div>
+    <div class="fare">
+      <div class="fare-inner">
+        <div><div class="k">实时预估费用</div><div class="sub">ESTIMATED FARE · TAP FOR DETAIL</div></div>
+        <div class="v">¥<span id="fare">11.0</span></div>
+      </div>
+    </div>
+    <div class="safety">
+      <div class="safety-row"><span class="k">安全带</span><span class="v">FASTENED</span></div>
+      <div class="safety-row"><span class="k">车门</span><span class="v">LOCKED</span></div>
+      <div class="safety-row"><span class="k">车锁</span><span class="v">SECURED</span></div>
+    </div>
+  </aside>
+
+  <!-- ============ 右：转向指令铭牌 ============ -->
+  <aside class="panel dark" id="rightPanel">
+    <span class="corner-mark"></span>
+    <div class="panel-head"><span class="t">Maneuver / 下一转向</span><span class="n">02</span></div>
+    <div class="maneuver">
+      <div class="maneuver-top">
+        <div class="maneuver-arrow" id="arrowBox"><svg viewBox="0 0 48 48"><path d="M24 43V9M24 9 9 24M24 9l15 15"/></svg></div>
+        <span class="maneuver-idx">NEXT / 01</span>
+      </div>
+      <div class="maneuver-dist"><span id="dist">373</span><small>m</small></div>
+      <div class="maneuver-act" id="act">前方右转</div>
+      <div class="maneuver-road">LIBRARY SQUARE · 图书馆广场</div>
+      <div class="approach"><span class="lbl">APPROACH</span><span class="track"><i id="approachBar"></i></span><span class="lbl">500 m</span></div>
+      <div class="maneuver-meta">
+        <div class="r"><span class="k">剩余距离</span><span class="v" id="remain">373 m</span></div>
+        <div class="r"><span class="k">预计到达</span><span class="v" id="eta">约 2 分钟</span></div>
+        <div class="r"><span class="k">当前路段</span><span class="v">校园环线 B</span></div>
+      </div>
+    </div>
+    <div class="progress">
+      <div class="progress-top"><span>ROUTE PROGRESS</span><span class="mono">36 %</span></div>
+      <div class="progress-track"><i></i></div>
+      <div class="progress-stops"><span>起点 · 图书馆</span><span>教学楼 B</span><span>终点 · 宿舍区</span></div>
+    </div>
+  </aside>
+
+  <!-- ============ 底部控制条 ============ -->
+  <footer class="bottom">
+    <div class="ctl"><span class="cap">TEMP</span><span class="sign">−</span><span class="val">24°</span><span class="sign">+</span><span class="slider"><i></i></span></div>
+    <div class="ctl"><span class="cap">VOL</span><span class="sign">−</span><span class="val">60</span><span class="sign">+</span><span class="slider"><i style="width:60%"></i></span></div>
+    <nav class="dock" id="dock">
+      <button class="dock-item" data-s="welcome"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v3M12 17.4v3M3.6 12h3M17.4 12h3"/></svg><span class="lb">迎宾</span></button>
+      <button class="dock-item" data-s="overview"><svg viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="7.2" height="7.2"/><rect x="13.4" y="3.4" width="7.2" height="7.2"/><rect x="3.4" y="13.4" width="7.2" height="7.2"/><rect x="13.4" y="13.4" width="7.2" height="7.2"/></svg><span class="lb">总览</span></button>
+      <button class="dock-item on" data-s="nav"><svg viewBox="0 0 24 24"><path d="M12 2.8 20.2 20 12 16.3 3.8 20 12 2.8Z"/></svg><span class="lb">导航</span></button>
+      <button class="dock-item" data-s="media"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.1"/><path d="M12 3.4a8.6 8.6 0 0 1 8.6 8.6"/></svg><span class="lb">音乐</span></button>
+      <button class="dock-item" data-s="guide"><svg viewBox="0 0 24 24"><path d="M4 5.4h7.2v14H4zM12.8 5.4H20v14h-7.2z"/><path d="M6.6 9h2.2M15.4 9H18"/></svg><span class="lb">讲解</span></button>
+      <button class="dock-item" data-s="control"><svg viewBox="0 0 24 24"><rect x="3.6" y="6.6" width="16.8" height="10.8" rx="1"/><path d="M7 12h6M7 9.4v5.2M13 9.4v5.2"/></svg><span class="lb">车控</span></button>
+      <button class="dock-item" data-s="settle"><svg viewBox="0 0 24 24"><path d="M5 3.8h14v16.4l-2.3-1.6-2.4 1.6-2.3-1.6-2.4 1.6-2.3-1.6L5 20.2Z"/><path d="M8.6 8.6h6.8M8.6 12.2h6.8M8.6 15.8h3.6"/></svg><span class="lb">订单</span></button>
+    </nav>
+    <button class="sos"><svg viewBox="0 0 24 24"><path d="M12 3.4 22 20H2L12 3.4Z"/><path d="M12 9.4v5M12 17.2v.2"/></svg>SOS · 紧急呼叫</button>
+    <span class="bottom-mark">OMO / HMI 1.0</span>
+  </footer>
+
+  <!-- ============ 迎宾铭牌 ============ -->
+  <section class="screen" id="welcome">
+    <div class="welcome-grid"></div>
+    <div class="welcome-inner">
+      <div class="w-eyebrow">OMO SMART SHUTTLE / 共享接驳</div>
+      <div class="w-title">OM<i>O</i></div>
+      <div class="w-rule draw"></div>
+      <div class="w-sub">欢迎乘坐 · 请扫码开启行程</div>
+      <div class="w-en">SCAN TO START YOUR JOURNEY · AUTONOMOUS CAMPUS SHUTTLE</div>
+      <div class="w-stats">
+        <div class="w-stat"><div class="k">VEHICLE / 车辆</div><div class="v">OMO_0008</div></div>
+        <div class="w-stat"><div class="k">BATTERY / 电量</div><div class="v">87<small>%</small></div></div>
+        <div class="w-stat"><div class="k">RANGE / 续航</div><div class="v">52<small>km</small></div></div>
+        <div class="w-stat"><div class="k">STATUS / 状态</div><div class="v" style="color:var(--signal)">READY</div></div>
+      </div>
+    </div>
+    <div class="welcome-right">
+      <div class="w-qr"><i></i><i></i><i></i><i></i><b>OMO</b></div>
+      <div class="w-right-cap">SCAN / 微信小程序扫码</div>
+    </div>
+    <div class="welcome-foot"><span>HUNAN UNIVERSITY · CAMPUS LOOP</span><span>系统就绪 · 车辆自检通过 · 定位已收敛</span><span>2026.12.31 / 15:32</span></div>
+  </section>
+
+  <!-- ============ 结算票据 ============ -->
+  <section class="screen" id="settle">
+    <div class="ticket">
+      <div class="ticket-top">
+        <div class="l"><span class="tt">行程费用</span><span class="en">TRIP &amp; BILLING / SETTLEMENT</span></div>
+        <div class="r">NO. OMO202612310832 &nbsp;·&nbsp; 2026.12.31 &nbsp;·&nbsp; CLOSED BY SCREEN</div>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-l">
+          <div class="t-label">01 / ORDER INFORMATION</div>
+          <div class="t-vehicle">
+            <img src="../assets/car.png" alt="OMO">
+            <div><div class="vid">OMO_0008</div><div class="route">图书馆广场 · 校园接驳环线</div></div>
+          </div>
+          <div class="t-row"><span class="k">订单编号</span><span class="v">OMO202612310832</span></div>
+          <div class="t-row"><span class="k">乘客手机</span><span class="v">138 **** 1234</span></div>
+          <div class="t-row"><span class="k">核载人数</span><span class="v">02</span></div>
+          <div class="t-row"><span class="k">累计里程</span><span class="v">1.8 km</span></div>
+          <div class="t-row"><span class="k">累计时长</span><span class="v">08:42</span></div>
+          <div class="t-note">计费规则：时间费 0.5 元/分钟（按整分钟计）；里程费起步 10 元含 1.5 km，超出部分 5 元/km。临时停车期间照常计费，预付金额多退少补。</div>
+        </div>
+        <div class="ticket-r">
+          <div class="t-label">02 / FARE BREAKDOWN</div>
+          <div class="t-total"><span class="k">应付合计<br><span style="font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:rgba(17,22,26,.35)">TOTAL</span></span><span class="v"><small>¥</small>11.0</span></div>
+          <div class="t-breakdown">
+            <div class="t-bd-row"><span class="k">时间费 · 0.5 元/分 × 2 分</span><span class="v">¥1.0</span></div>
+            <div class="t-bd-row"><span class="k">里程费 · 起步 10 元含 1.5 km</span><span class="v">¥10.0</span></div>
+          </div>
+          <div class="t-meter"><i class="a"></i><i class="b"></i></div>
+          <div class="t-meter-cap"><span>时间费 9%</span><span>里程费 91%</span></div>
+          <div class="t-timeline">
+            <div class="cap">03 / JOURNEY LOG</div>
+            <div class="t-tl-track"><span class="fill"></span><span class="t-tl-node" style="left:0"></span><span class="t-tl-node" style="left:50%"></span><span class="t-tl-node end" style="right:0"></span></div>
+            <div class="t-tl-labels">
+              <div><div class="t">08:32</div><div class="k">上车 · 图书馆广场</div></div>
+              <div><div class="t">08:36</div><div class="k">教学楼 B · 通过</div></div>
+              <div><div class="t">08:41</div><div class="k">到达 · 宿舍区</div></div>
+            </div>
+            <div class="t-tl-foot"><span>ELAPSED 08:42</span><span>STOP 00:00</span><span>FARE RULE v1.0</span></div>
+          </div>
+          <div class="t-refund">
+            <div class="k">预付 ¥200.0 · 应退金额<small>REFUND / 多退少补</small></div>
+            <div class="v">¥189.0</div>
+          </div>
+        </div>
+      </div>
+      <div class="ticket-foot"><span>OMO / INSTRUMENT SERIES · SETTLEMENT RECEIPT</span><span class="sig">● 已完成结算</span><span>THANK YOU FOR RIDING</span></div>
+    </div>
+  </section>
+
+</div>
+
+<script src="../assets/js/park-route-data.js"></script>
+<script src="../assets/js/park-scene-data.js"></script>
+<script src="../assets/js/nav3d.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- 画布缩放：适配任意预览窗口 ---------- */
+  function fit(){
+    var s = Math.min(innerWidth/1920, innerHeight/1200);
+    $('frame').style.transform = 'scale(' + s + ')';
+    $('frame').style.marginLeft = ((innerWidth - 1920*s)/2)+'px';
+    $('frame').style.marginTop  = ((innerHeight - 1200*s)/2)+'px';
+  }
+  addEventListener('resize', fit); fit();
+
+  /* ---------- 时间 ---------- */
+  function clock(){
+    var d = new Date(), p = function(n){ return String(n).padStart(2,'0'); };
+    $('clock').textContent = p(d.getHours())+':'+p(d.getMinutes());
+    $('clockDate').textContent = d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate())+' '+['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()];
+  }
+  clock(); setInterval(clock, 10000);
+
+  /* ---------- 刻度 ---------- */
+  (function(){
+    var vs = $('vscale'), i;
+    for(i=0;i<=4;i++){
+      var e=document.createElement('i'); e.style.bottom=(i*25)+'%'; if(i===2)e.className='on'; vs.appendChild(e);
+      var t=document.createElement('span'); t.style.bottom=(i*25)+'%'; t.textContent=[0,10,20,30,40][i]; vs.appendChild(t);
+    }
+    var bs=$('battScale');
+    for(i=0;i<20;i++){ var b=document.createElement('i'); if(i<17)b.className='on'; bs.appendChild(b); }
+    var rl=$('rulerLine');
+    for(i=0;i<=20;i++){ var k=document.createElement('i'); k.style.left=(i*5)+'%'; k.style.height=(i%5===0?13:6)+'px'; rl.appendChild(k); }
+  })();
+
+  /* ---------- 3D 视窗：沿真实校园环线缓慢行进 ---------- */
+  var R = window.PARK_ROUTE || [], acc=[0], total=0;
+  for(var i=1;i<R.length;i++){ total += Math.hypot(R[i][0]-R[i-1][0], R[i][1]-R[i-1][1]); acc.push(total); }
+  function at(s){
+    s = s % total; if(s<0)s+=total;
+    var lo=0, hi=acc.length-1;
+    while(lo<hi-1){ var m=(lo+hi)>>1; if(acc[m]<=s)lo=m; else hi=m; }
+    var a=R[lo], b=R[(lo+1)%R.length], seg=acc[lo+1]-acc[lo]||1, k=(s-acc[lo])/seg;
+    return { x:a[0]+(b[0]-a[0])*k, y:a[1]+(b[1]-a[1])*k,
+             yaw:Math.atan2(b[1]-a[1], b[0]-a[0]) };
+  }
+  var nav=null, t0=performance.now();
+  try{
+    nav = Nav3D.create($('cv'));
+    nav.setVisible(true);
+    nav.setData({path:null,pathState:'none',pose:null});
+    setInterval(function(){
+      var s = (performance.now()-t0)/1000 * 3.1 + 42;
+      var p = at(s);
+      var info = nav.setData({path:null,pathState:'none',pose:p,speedKmh:11});
+      var inf = nav.info();
+      var d = (inf && inf.nextDist!=null) ? Math.round(inf.nextDist) : 373;
+      $('dist').textContent = d;
+      $('approachBar').style.width = Math.max(2, Math.min(100, d/500*100)) + '%';
+      $('remain').textContent = Math.round(inf && inf.remain!=null ? inf.remain : 373)+' m';
+      $('act').textContent = inf && inf.action ? inf.action : '前方直行';
+      var dir = inf && inf.dir ? inf.dir : 'straight';
+      $('arrowBox').innerHTML = dir==='left'
+        ? '<svg viewBox="0 0 48 48"><path d="M24 43V16M24 16 10 30M24 16l14 14"/><path d="M24 16V7"/></svg>'
+        : dir==='right'
+        ? '<svg viewBox="0 0 48 48"><path d="M24 43V16M24 16 10 30M24 16l14 14"/></svg>'
+        : '<svg viewBox="0 0 48 48"><path d="M24 43V9M24 9 9 24M24 9l15 15"/></svg>';
+    }, 60);
+  }catch(e){ console.warn('3D unavailable', e); }
+
+  /* ---------- 原型切屏 ---------- */
+  var screens = {welcome:$('welcome'), settle:$('settle')};
+  function show(name){
+    Object.keys(screens).forEach(function(k){ screens[k].classList.toggle('on', k===name); });
+    var navUI = !name;
+    $('leftPanel').style.display = navUI?'':'none';
+    $('rightPanel').style.display = navUI?'':'none';
+    $('view').style.opacity = navUI?'1':'.12';
+    document.querySelectorAll('.dock-item').forEach(function(b){ b.classList.toggle('on', b.dataset.s===name); });
+  }
+  document.querySelectorAll('.dock-item').forEach(function(b){
+    b.addEventListener('click', function(){
+      var s=b.dataset.s;
+      if(s==='settle'){ show('settle'); return; }
+      if(s==='welcome'){ show('welcome'); return; }
+      show(null); // 其余视图在设计稿中沿用导航 HUD 演示
+    });
+  });
+  var init = new URLSearchParams(location.search).get('s');
+  show(init && screens[init] ? init : null);
+})();
+</script>
+</body>
+</html>
